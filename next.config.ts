@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Cache Components (directive "use cache") sera activé en S3.
+  // Exo 1 : Cache Components (directive "use cache", coquille statique + streaming)
+  cacheComponents: true,
   turbopack: {
     rules: {
       "*.css": {
