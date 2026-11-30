@@ -2,10 +2,12 @@ import { FilmCard } from "@/components/FilmCard";
 import { FilmSearch } from "@/components/FilmSearch";
 import { LikeButton } from "@/components/LikeButton";
 import { getFilms } from "@/lib/films";
+import type { Film } from "@/lib/types";
+
 
 // Server Component : pas de 'use client' dans ce fichier.
 export default function FilmsPage() {
-  const catalogue = getFilms();
+  const catalogue = getFilms() as Film[];
 
   // Exo 2 : ce message s'affiche dans le terminal de `npm run dev`, jamais dans le navigateur.
   console.log(`Rendu de /films (${catalogue.length} films)`);
@@ -20,7 +22,7 @@ export default function FilmsPage() {
           </p>
         </div>
         <LikeButton />
-      </div>
+      </div> 
 
       {/* Exo 3 : chaque FilmCard est rendue sur le serveur, puis confiée à la recherche client. */}
       <FilmSearch
