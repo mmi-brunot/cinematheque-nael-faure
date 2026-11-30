@@ -1,10 +1,13 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FavoriteButton } from "@/components/FavoriteButton";
-import { getFilm, getReviews, getSimilar } from "@/lib/api";
+import { getFilm } from "@/lib/api";
 import { slugify } from "@/lib/slug";
+import { Reviews } from "./Reviews";
+import { SimilarFilms } from "./SimilarFilms";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -23,12 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function FilmPage({ params }: Props) {
   const { slug } = await params;
 
-  // Exo 2 : trois requêtes d'1 s chacune, l'une après l'autre (cascade).
-  // Mesurez, puis parallélisez, puis streamez les avis et les similaires.
   const film = await getFilm(slug);
   if (!film) notFound(); // interrompt le rendu, affiche not-found.tsx
-  const reviews = await getReviews(slug); // attend la fin de getFilm
-  const similar = await getSimilar(slug); // attend la fin de getReviews
 
   return (
     <article className="space-y-10">
@@ -68,30 +67,16 @@ export default async function FilmPage({ params }: Props) {
 
       <section className="space-y-3">
         <h2 className="text-2xl font-semibold">Avis</h2>
-        {reviews.length === 0 ? (
-          <p>Aucun avis pour l&apos;instant.</p>
-        ) : (
-          <ul className="space-y-2">
-            {reviews.map((r) => (
-              <li key={r.id}>
-                <b>{r.author}</b> · {r.rating}/5 · {r.comment}
-              </li>
-            ))}
-          </ul>
-        )}
+        <Suspense fallback={<p>Chargement des avis…</p>}>
+          <Reviews slug={slug} />
+        </Suspense>
       </section>
 
       <section className="space-y-3">
         <h2 className="text-2xl font-semibold">Films similaires</h2>
-        <ul className="flex flex-wrap gap-3">
-          {similar.map((f) => (
-            <li key={f.id}>
-              <Link href={`/films/${f.slug}`} className="underline">
-                {f.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <Suspense fallback={<p>Chargement des films similaires…</p>}>
+          <SimilarFilms slug={slug} />
+        </Suspense>
       </section>
     </article>
   );

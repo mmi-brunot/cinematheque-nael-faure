@@ -10,6 +10,12 @@ const API = process.env.FILMS_API_URL;
 
 // Exo 1 : écrivez ici getFilms(), qui renvoie tous les films (GET /films).
 
+export async function getFilms(): Promise<Film[]>{
+  const res= await fetch(`${API}/films`)
+  if (!res.ok) throw new Error(`API films : ${res.status}`);
+  return res.json();
+}
+
 export async function getFilm(slug: string): Promise<Film | null> {
   const res = await fetch(`${API}/films/${slug}`);
   if (res.status === 404) return null; // la page appellera notFound()

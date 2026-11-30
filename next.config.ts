@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Cache Components (directive "use cache") sera activé en S3.
+  cacheComponents: true,
+  partialPrefetching: true, // préchargement des liens, recommandé avec Cache Components
   turbopack: {
     rules: {
       "*.css": {
