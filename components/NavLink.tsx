@@ -1,15 +1,17 @@
 "use client";
 
-// H7 : seul ce petit composant lit l'URL ; la barre de navigation reste serveur.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 
-type Props = { href: string; children: React.ReactNode };
+type NavLinkProps = {
+  href: string;
+  children: ReactNode;
+};
 
-export function NavLink({ href, children }: Props) {
+export function NavLink({ href, children }: NavLinkProps) {
   const pathname = usePathname();
-  // "/" ne doit être actif que sur l'accueil ; "/films" reste actif sur "/films/amelie".
-  const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const active = pathname === href;
 
   return (
     <Link
@@ -17,8 +19,8 @@ export function NavLink({ href, children }: Props) {
       aria-current={active ? "page" : undefined}
       className={
         active
-          ? "font-semibold underline decoration-2 underline-offset-4"
-          : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+          ? "font-semibold underline underline-offset-4"
+          : "opacity-75 hover:opacity-100"
       }
     >
       {children}

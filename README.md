@@ -5,109 +5,117 @@ Mini-application de catalogue de films, enrichie à chaque séance. Chaque séan
 - Next.js 16.4 (App Router), React 19, TypeScript, Tailwind CSS 4
 - Node.js 20.9 ou plus récent
 
-**Vous êtes sur la branche `s02`** : elle contient la correction de la séance 1. Les consignes détaillées de chaque séance sont sur le site du cours.
+**Vous êtes sur la branche `s03`** : elle contient la correction de la séance 2 (routing avancé). Les consignes détaillées de chaque séance sont sur le site du cours.
 
 ## Récupérer la branche de la séance
 
-Si votre fork et le lien `upstream` sont déjà en place (séance 1) :
+Si votre dépôt et le lien `upstream` sont déjà en place (séance 1) :
 
 ```bash
 git status                 # doit être propre : committez avant de changer de branche
 git fetch upstream
-git switch s02             # crée la branche s02 à partir de upstream/s02
+git switch s03             # crée la branche s03 à partir de upstream/s03
 npm install
 npm run dev
 ```
 
-Si `git switch s02` répond que la branche est ambiguë, utilisez `git switch -c s02 upstream/s02`.
+Si `git switch s03` répond que la branche est ambiguë, utilisez `git switch -c s03 --track upstream/s03`.
 
-Première installation (fork, clone, `upstream`) : voir la page d'accueil du site du cours, rubrique « Mise en place ».
+Votre travail de la séance 2 reste sur votre branche `s02` : il n'est pas fusionné dans `s03`.
 
 ## Structure
 
 ```
 app/
-  layout.tsx          layout racine : <html>, <body>, contextes, header
-  page.tsx            accueil
-  films/page.tsx      catalogue (Server Component)
-  a-propos/page.tsx
-  mes-seances/page.tsx
-  perf/page.tsx       expérience useMemo (H6), absente de la navigation
+  layout.tsx              <html>, <body>, police Inter, metadata (title.template), contextes
+  not-found.tsx           404 globale (URL qui ne correspond à aucune route)
+  globals.css
+  (site)/                 pages publiques, avec le header
+    layout.tsx            header + <main>
+    page.tsx              /
+    films/page.tsx        /films
+    films/[slug]/         fiche film : page, loading, error, not-found
+    a-propos/  mes-seances/  perf/  film-du-jour/  recherche/
+    realisateurs/[nom]/   films d'un réalisateur
+  (admin)/                administration, sans le header public
+    layout.tsx            barre latérale, robots: noindex
+    admin/page.tsx        /admin
 components/
-  Header.tsx          navigation (serveur) avec NavLink, SeancesBadge, ThemeToggle (client)
-  FilmCard.tsx        carte de film (serveur) avec trois boutons client
-  FilmSearch.tsx      recherche par titre (client)
-  providers/          ThemeProvider, FavoritesProvider, SeancesProvider (client)
+  FilmCard.tsx            carte (serveur) : affiche + titre en <Link>, next/image
+  FilmGrid.tsx            grille partagée par /films, /recherche, /realisateurs/[nom]
+  SearchForm.tsx          formulaire GET vers /recherche, sans JavaScript
+  NavLink.tsx             lien actif (client)
+  FavoritesProvider.tsx, FavoriteButton.tsx, FavoritesDocumentTitle.tsx
+  SeanceProvider.tsx, SeanceControls.tsx, SeanceCount.tsx
+  ThemeProvider.tsx, ThemeToggle.tsx, SynopsisToggle.tsx, FilmPerformance.tsx
 lib/
-  films.ts            getFilms()
-  genres.ts           libellés des genres
-  seances-reducer.ts  reducer de la liste de séances (H5)
-  types.ts            type Film
-  fake-films.ts       films factices (H6)
-data/films.json       les 12 films
-public/posters/       affiches fictives (600 × 900, WebP)
+  films.ts                getFilms, getFilm, getFilmsByDirector, getRandomFilm, searchFilms
+  slug.ts                 slug d'un nom de réalisateur
+  seances-reducer.ts      reducer de la liste de séances
+  types.ts                type Film
+  fake-films.ts           films factices (/perf)
+data/films.json           les 12 films
+public/posters/           affiches fictives (600 × 900, WebP)
+BUILD.md                  sortie de npm run build commentée (exo 3)
 ```
 
-## Correction de la séance 1 : où regarder
+## Correction de la séance 2 : où regarder
 
 | Exercice | Fichiers |
 | --- | --- |
-| Exo 1 · Navigation | `app/layout.tsx`, `components/Header.tsx`, `app/films/page.tsx`, `app/a-propos/page.tsx` |
-| Exo 2 · Où s'exécute ce code ? | `console.log` dans `app/films/page.tsx` (terminal), compteur dans `components/LikeButton.tsx` |
-| Exo 3 · Liste de films | `components/FilmCard.tsx`, `components/FavoriteButton.tsx` ; bonus : `components/FilmSearch.tsx` |
-| Exo 4 · Relecture d'un code d'IA | `exercices/exo4-corrige.md` |
-| H1 · `useState` | `components/SynopsisToggle.tsx` |
-| H2 · `useEffect` | `components/providers/FavoritesProvider.tsx` (titre de l'onglet) |
-| H3 · `useRef` | `components/FilmSearch.tsx` (touche `/`) |
-| H4 · `useContext` | `components/providers/ThemeProvider.tsx`, `components/ThemeToggle.tsx`, `app/globals.css` |
-| H5 · `useReducer` | `lib/seances-reducer.ts`, `components/providers/SeancesProvider.tsx`, `components/MesSeances.tsx` |
-| H6 · `useMemo` | `components/BigList.tsx`, page `/perf` |
-| H7 · `usePathname` | `components/NavLink.tsx` |
+| Exo 1 · Fiche film | `app/(site)/layout.tsx` (header déplacé), `lib/films.ts` (`getFilm`), `app/(site)/films/[slug]/page.tsx` (`await params`, `notFound()`), `components/FilmCard.tsx` (`<Link>`), `app/(site)/films/[slug]/not-found.tsx` |
+| Exo 2 · États de chargement | `app/(site)/films/[slug]/loading.tsx`, `error.tsx` (bouton « Réessayer », prop `retry`) ; l'attente et l'erreur volontaire sont laissées en commentaire dans la fiche |
+| Exo 3 · SEO et build | `app/layout.tsx` (`title.template`, `description`, police Inter), fiche (`generateMetadata`, `generateStaticParams`, affiche en `preload`), `components/FilmCard.tsx` (`sizes`), `components/FavoritesDocumentTitle.tsx`, `BUILD.md` |
+| Exo 4 · Prédire avant d'exécuter | `app/(site)/a-propos` (○), `app/(site)/realisateurs/[nom]` (ƒ), `app/(site)/recherche` (ƒ), `app/(site)/film-du-jour` (○ : le même film jusqu'au prochain build) |
+| Groupes de routes | `app/(site)/layout.tsx`, `app/(admin)/layout.tsx`, `app/(admin)/admin/page.tsx` |
 
-Lisez les commentaires dans ces fichiers : ils expliquent les choix, pas seulement le code.
+Réponse à l'exo 2, étape 4 : avec `loading.tsx`, le squelette part tout de suite avec un statut 200 ; quand `notFound()` arrive ensuite, le statut ne peut plus changer. Next.js affiche la page introuvable et ajoute `<meta name="robots" content="noindex">`. Sans l'attente, `/films/n-existe-pas` renvoie bien 404.
+
+Les composants `Header`, `FilmSearch`, `BigList`, `LikeButton`… de la branche `s02` ont été remplacés par ceux listés ci-dessus. Lisez les commentaires dans les fichiers : ils expliquent les choix, pas seulement le code.
 
 ---
 
-## Séance 2 — Routing avancé
+## Séance 3 — Données et rendu
 
 Exercices à faire sur cette branche. Les exercices marqués **sans IA** se font avec l'éditeur et la [documentation officielle](https://nextjs.org/docs) uniquement.
 
-### Exo 1 — Fiche film (sans IA)
+Avant de commencer : copiez `.env.example` en `.env.local` et renseignez `FILMS_API_URL` avec l'adresse donnée en cours, puis relancez `npm run dev`.
 
-1. Déplacez les pages publiques dans `app/(site)/`, avec un `app/(site)/layout.tsx` qui contient le header. Le layout racine garde `<html>`, `<body>` et les contextes. Vérifiez que les URL n'ont pas changé.
-2. Ajoutez `getFilm(slug)` dans `lib/films.ts`, puis créez `app/(site)/films/[slug]/page.tsx` : titre, année, réalisateur, synopsis.
-3. Rendez chaque `FilmCard` cliquable vers sa fiche avec `<Link>`.
-4. Un slug inconnu affiche un `not-found.tsx` personnalisé avec un lien vers le catalogue.
+### Exo 1 — Du client au serveur (sans IA)
 
-**Réussi si** `/films/n-existe-pas` affiche votre page et que l'onglet Réseau montre un statut 404 pour le document.
+1. Ouvrez `components/FilmsClient.tsx` : la liste est chargée avec `useEffect`. Affichez le code source de `/films` (Ctrl + U) et cherchez un titre de film.
+2. Activez Cache Components dans `next.config.ts` et redémarrez le serveur.
+3. Écrivez `getFilms()` dans `lib/api.ts`, puis réécrivez la liste en Server Component `async`. Supprimez `useEffect`, `useState` et `'use client'`.
+4. Lisez l'erreur que Next.js affiche alors, et corrigez-la en plaçant la liste sous un `<Suspense>`.
 
-### Exo 2 — États de chargement
+**Réussi si** le code source de `/films` contient déjà les titres des films et que le fichier de la liste ne contient plus `'use client'`.
 
-1. Dans la fiche, après `await params` et avant la recherche du film : `await new Promise((r) => setTimeout(r, 2000));`
-2. Créez `loading.tsx` : un squelette qui a la forme de la fiche.
-3. Levez une erreur volontaire pour un film précis et créez `error.tsx` avec un bouton « Réessayer » (prop `retry`).
-4. Rouvrez `/films/n-existe-pas` : quel statut voyez-vous maintenant ? Pourquoi ?
+### Exo 2 — Chasse à la cascade
 
-### Exo 3 — SEO et build
+1. Mesurez le temps de chargement de la fiche film dans l'onglet Réseau. Notez-le.
+2. Ramenez-le à environ 1 s avec `Promise.all`. Mesurez.
+3. Déplacez les avis dans un composant `Reviews` placé sous `<Suspense>`, puis faites de même pour les films similaires.
+4. *Bonus* : mettez `getFilm` en cache avec `'use cache'` et `cacheLife('days')`.
 
-1. Dans le layout racine : `metadata` avec un `title.template` et une `description`.
-2. Dans la fiche : `generateMetadata` (titre = nom du film) et `generateStaticParams`.
-3. Affiches avec `next/image` dans les cartes et la fiche, avec `sizes` ; seule l'affiche de la fiche est chargée en priorité (`preload`).
-4. Retirez l'attente et l'erreur de l'exo 2, lancez `npm run build` et notez dans `BUILD.md` le symbole de chaque route.
+**Réussi si** vous avez noté les trois mesures (cascade, parallèle, streaming) et que le titre du film s'affiche avant les avis.
 
-### Exo 4 — Prédire avant d'exécuter (sans IA)
+### Exo 3 — Filtre par genre
 
-Écrivez votre prédiction (○, ● ou ƒ) sur papier, puis créez les routes et comparez au build :
+1. Au-dessus de la liste, un lien par genre (`/films?genre=drame`…), plus un lien « Tous ».
+2. La page lit `searchParams` et filtre côté serveur. Le genre sélectionné est mis en évidence.
+3. Un genre inconnu (`?genre=western`) affiche la liste complète ou un message clair, sans erreur.
+4. *Bonus* : un champ de recherche par titre dans un `<form>` en GET (`?q=…`), combinable avec le genre.
 
-- `/a-propos` : texte fixe, aucune donnée lue ;
-- `/realisateurs/[nom]` : les films d'un réalisateur, sans `generateStaticParams` ;
-- `/recherche` : lit `searchParams` (`/recherche?q=chihiro`) ;
-- `/film-du-jour` : un film au hasard avec `Math.random()`.
+**Réussi si** le filtre fonctionne avec JavaScript désactivé et qu'aucun fichier de cette fonctionnalité ne contient `'use client'`.
+
+### Exo 4 — Débat express
+
+En binôme : catalogue, avis, météo d'une séance en plein air, panier de réservation. En cache ou pas ? Quel profil `cacheLife` ? Justifiez en une phrase.
 
 ### En fin de séance
 
 ```bash
 git add .
-git commit -m "S2 : exercices"
-git push -u origin s02
+git commit -m "S3 : exercices"
+git push -u origin s03
 ```

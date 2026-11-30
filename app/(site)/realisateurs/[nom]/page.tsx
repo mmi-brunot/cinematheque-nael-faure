@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { FilmGrid } from "@/components/FilmGrid";
+import { getFilmsByDirector } from "@/lib/films";
+
+type Props = { params: Promise<{ nom: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { nom } = await params;
+  return { title: getFilmsByDirector(nom)[0]?.director };
+}
+
+// Exo 4 : segment dynamique SANS generateStaticParams → ƒ Dynamic.
+// Next.js ne connaît pas les valeurs de [nom] au build : chaque page est
+// rendue à la demande, même si elle ne lit que le JSON.
+export default async function DirectorPage({ params }: Props) {
+  const { nom } = await params;
+  const films = getFilmsByDirector(nom);
+  if (films.length === 0) notFound(); // app/not-found.tsx, dans le layout (site)
+
+  return (
+    <section className="space-y-6">
+      <h1 className="text-3xl font-bold">{films[0].director}</h1>
+      <p>
+        {films.length} film{films.length > 1 ? "s" : ""} au catalogue
+      </p>
+      <FilmGrid films={films} />
+    </section>
+  );
+}

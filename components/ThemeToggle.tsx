@@ -1,18 +1,18 @@
 "use client";
 
-import { useTheme } from "./providers/ThemeProvider";
+import { useTheme } from "@/components/ThemeProvider";
 
-// H4 : n'importe quel composant client lit le thème avec useTheme().
 export function ThemeToggle() {
   const { dark, toggle } = useTheme();
+
   return (
     <button
       type="button"
-      onClick={toggle}
       aria-pressed={dark}
-      className="rounded-full border border-neutral-300 px-3 py-1 text-sm dark:border-neutral-700"
+      onClick={toggle}
+      className="rounded border px-3 py-1"
     >
-      {dark ? "Thème clair" : "Thème sombre"}
+      {dark ? "Passer au thème clair" : "Passer au thème sombre"}
     </button>
   );
 }

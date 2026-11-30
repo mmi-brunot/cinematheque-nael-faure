@@ -1,24 +1,37 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import { FavoritesProvider } from "@/components/FavoritesProvider";
+import { FavoritesDocumentTitle } from "@/components/FavoritesDocumentTitle";
+import { SeanceProvider } from "@/components/SeanceProvider";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
-import { Header } from "@/components/Header";
-import { Providers } from "@/components/providers/Providers";
 
+// Notion 2.5 : police téléchargée au build et servie par le site
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+
+// Notion 2.4 / exo 3 : le template s'applique aux titres des pages enfants
 export const metadata: Metadata = {
-  title: "Cinémathèque",
-  description: "Catalogue de films — fil d'exercices Next.js, BUT MMI 3",
+  title: {
+    template: "%s · Cinémathèque",
+    default: "Cinémathèque",
+  },
+  description: "Le catalogue de films du BUT MMI.",
 };
 
-// Le layout reste un Server Component : pas de 'use client' ici (H4).
-// Les Providers sont des Client Components qui reçoivent le reste en children.
+// Layout racine : <html>, <body>, police et contextes partagés.
+// Le header a déménagé dans app/(site)/layout.tsx (exo 1).
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className="h-full antialiased">
+    <html lang="fr" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full">
-        <Providers>
-          {/* Exo 1 : la navigation est dans le layout, donc commune à toutes les pages */}
-          <Header />
-          <main className="mx-auto w-full max-w-5xl px-4 py-10">{children}</main>
-        </Providers>
+        <ThemeProvider>
+          <FavoritesProvider>
+            <SeanceProvider>
+              <FavoritesDocumentTitle />
+              {children}
+            </SeanceProvider>
+          </FavoritesProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
