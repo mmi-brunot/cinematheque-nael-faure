@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { Suspense } from "react";
 import { FavoritesProvider } from "@/components/FavoritesProvider";
 import { FavoritesDocumentTitle } from "@/components/FavoritesDocumentTitle";
 import { SeanceProvider } from "@/components/SeanceProvider";
@@ -27,7 +28,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider>
           <FavoritesProvider>
             <SeanceProvider>
-              <FavoritesDocumentTitle />
+              {/* S3 : usePathname dans un Client Component doit être sous
+                  <Suspense> avec Cache Components. Il n'affiche rien :
+                  pas besoin de fallback. */}
+              <Suspense>
+                <FavoritesDocumentTitle />
+              </Suspense>
               {children}
             </SeanceProvider>
           </FavoritesProvider>

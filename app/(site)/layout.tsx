@@ -1,9 +1,31 @@
+import Link from "next/link";
+import { Suspense } from "react";
 import { NavLink } from "@/components/NavLink";
 import { SeanceCount } from "@/components/SeanceCount";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 // Notion 2.3 / exo 1 : habillage du site public (header + <main>).
 // Le dossier (site) n'apparaît pas dans l'URL.
+
+const links = [
+  { href: "/", label: "Accueil" },
+  { href: "/films", label: "Films" },
+  { href: "/film-du-jour", label: "Film du jour" },
+  { href: "/a-propos", label: "À propos" },
+  { href: "/mes-seances", label: "Séances" },
+];
+
+// S3 : NavLink lit l'URL avec usePathname. Sur une route dynamique
+// (/films/[slug]), Cache Components exige un <Suspense> autour : le fallback
+// affiche les mêmes liens, sans le soulignement du lien actif.
+function NavLinksFallback() {
+  return links.map((l) => (
+    <Link key={l.href} href={l.href} className="opacity-75 hover:opacity-100">
+      {l.label}
+    </Link>
+  ));
+}
+
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
@@ -12,11 +34,13 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           aria-label="Navigation principale"
           className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4"
         >
-          <NavLink href="/">Accueil</NavLink>
-          <NavLink href="/films">Films</NavLink>
-          <NavLink href="/film-du-jour">Film du jour</NavLink>
-          <NavLink href="/a-propos">À propos</NavLink>
-          <NavLink href="/mes-seances">Séances</NavLink>
+          <Suspense fallback={<NavLinksFallback />}>
+            {links.map((l) => (
+              <NavLink key={l.href} href={l.href}>
+                {l.label}
+              </NavLink>
+            ))}
+          </Suspense>
           <SeanceCount />
           <ThemeToggle />
         </nav>

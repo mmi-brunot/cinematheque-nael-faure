@@ -38,3 +38,5 @@ Route (app)
 | `/film-du-jour` | ○ | Le piège : `Math.random()` ne lit rien de la requête. Le tirage a lieu une seule fois, au build : tous les visiteurs voient le même film jusqu'au prochain build. En `npm run dev`, il change à chaque rechargement. |
 
 Piège : si l'erreur volontaire de l'exo 2 reste en place quand on ajoute `generateStaticParams`, le build échoue (`Export encountered an error on /films/inception`), car la fiche est générée au build.
+
+> **En S3**, cette sortie change : la fiche lit l'API à chaque requête (son `generateStaticParams` est retiré) et `/film-du-jour` appelle `await connection()`. Ces deux routes passent en ƒ, puis en ◐ quand Cache Components est activé.

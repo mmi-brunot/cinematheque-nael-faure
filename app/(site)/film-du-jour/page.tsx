@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { FilmCard } from "@/components/FilmCard";
 import { getRandomFilm } from "@/lib/films";
 
@@ -9,7 +10,14 @@ export const metadata: Metadata = { title: "Film du jour" };
 // visiteurs voient le même film, même en rechargeant, jusqu'au prochain build.
 // (Math.random() est dans lib/films.ts : la règle ESLint react-hooks/purity
 // refuse une fonction impure appelée directement dans le rendu.)
-export default function FilmOfTheDayPage() {
+//
+// S3 : correction du piège. await connection() indique que la page dépend de
+// la requête : elle est rendue à chaque visite (ƒ), donc un nouveau film à
+// chaque rechargement. Avec Cache Components, c'est aussi obligatoire :
+// Math.random() pendant le prérendu bloque le build. loading.tsx fournit le
+// <Suspense> demandé.
+export default async function FilmOfTheDayPage() {
+  await connection();
   const film = getRandomFilm();
 
   return (

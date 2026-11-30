@@ -22,3 +22,13 @@ export type Film = {
   /** Chemin de l'affiche dans /public (utilisée en S2 avec next/image). */
   poster: string;
 };
+
+/** Un avis sur un film, renvoyé par l'API (GET /films/{slug}/reviews). */
+export type Review = {
+  id: number;
+  filmSlug: string;
+  author: string;
+  /** Note de 1 à 5. */
+  rating: number;
+  comment: string;
+};

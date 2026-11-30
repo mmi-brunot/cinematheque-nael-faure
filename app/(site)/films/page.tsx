@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import { FilmGrid } from "@/components/FilmGrid";
+import { FilmsClient } from "@/components/FilmsClient";
 import { SearchForm } from "@/components/SearchForm";
-import { getFilms } from "@/lib/films";
 
 export const metadata: Metadata = { title: "Films" };
 
-// Page statique (○) : elle lit le JSON mais rien de la requête.
-// La recherche est envoyée à /recherche, qui lit searchParams (exo 4).
+// S3 : les films viennent désormais de l'API (FILMS_API_URL).
+// Point de départ de l'exo 1 : la liste est chargée côté client par FilmsClient.
+// La recherche reste envoyée à /recherche (exo 4 de S2).
 export default function FilmsPage() {
   return (
     <section className="space-y-6">
       <h1 className="text-3xl font-bold">Films</h1>
       <SearchForm />
-      <FilmGrid films={getFilms()} />
+      <FilmsClient />
     </section>
   );
 }

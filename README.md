@@ -16,7 +16,14 @@ git status                 # doit être propre : committez avant de changer de b
 git fetch upstream
 git switch s03             # crée la branche s03 à partir de upstream/s03
 npm install
-npm run dev
+cp .env.example .env.local   # Windows : copy .env.example .env.local
+```
+
+Puis, dans **deux terminaux** :
+
+```bash
+npm run api    # terminal 1 : l'API des films sur http://localhost:4000
+npm run dev    # terminal 2 : l'application sur http://localhost:3000
 ```
 
 Si `git switch s03` répond que la branche est ambiguë, utilisez `git switch -c s03 --track upstream/s03`.
@@ -33,15 +40,17 @@ app/
   (site)/                 pages publiques, avec le header
     layout.tsx            header + <main>
     page.tsx              /
-    films/page.tsx        /films
-    films/[slug]/         fiche film : page, loading, error, not-found
+    films/page.tsx        /films : liste chargée par FilmsClient (point de départ de l'exo 1 de S3)
+    films/[slug]/         fiche film : page (API, en cascade), loading, error, not-found
     a-propos/  mes-seances/  perf/  film-du-jour/  recherche/
     realisateurs/[nom]/   films d'un réalisateur
+  api/films/route.ts      relaie l'API pour FilmsClient (à supprimer après l'exo 1)
   (admin)/                administration, sans le header public
     layout.tsx            barre latérale, robots: noindex
     admin/page.tsx        /admin
 components/
   FilmCard.tsx            carte (serveur) : affiche + titre en <Link>, next/image
+  FilmsClient.tsx         liste chargée avec useEffect (exo 1 de S3, à réécrire)
   FilmGrid.tsx            grille partagée par /films, /recherche, /realisateurs/[nom]
   SearchForm.tsx          formulaire GET vers /recherche, sans JavaScript
   NavLink.tsx             lien actif (client)
@@ -49,13 +58,17 @@ components/
   SeanceProvider.tsx, SeanceControls.tsx, SeanceCount.tsx
   ThemeProvider.tsx, ThemeToggle.tsx, SynopsisToggle.tsx, FilmPerformance.tsx
 lib/
+  api.ts                  appels à l'API : getFilm, getReviews, getSimilar (getFilms : exo 1)
   films.ts                getFilms, getFilm, getFilmsByDirector, getRandomFilm, searchFilms
   slug.ts                 slug d'un nom de réalisateur
   seances-reducer.ts      reducer de la liste de séances
-  types.ts                type Film
+  types.ts                types Film et Review
   fake-films.ts           films factices (/perf)
+api/server.mjs            l'API des films (Node.js, sans dépendance), délai de 1 s par requête
 data/films.json           les 12 films
+data/reviews.json         les avis, servis par l'API
 public/posters/           affiches fictives (600 × 900, WebP)
+.env.example              FILMS_API_URL, à copier en .env.local
 BUILD.md                  sortie de npm run build commentée (exo 3)
 ```
 
@@ -71,6 +84,8 @@ BUILD.md                  sortie de npm run build commentée (exo 3)
 
 Réponse à l'exo 2, étape 4 : avec `loading.tsx`, le squelette part tout de suite avec un statut 200 ; quand `notFound()` arrive ensuite, le statut ne peut plus changer. Next.js affiche la page introuvable et ajoute `<meta name="robots" content="noindex">`. Sans l'attente, `/films/n-existe-pas` renvoie bien 404.
 
+Ajouts de début de S3 (déjà faits, rien à corriger) : `/film-du-jour` appelle `await connection()`, ce qui corrige le piège de l'exo 4 (un nouveau film à chaque visite, ƒ). Des `loading.tsx` dans `recherche/`, `realisateurs/[nom]/` et `film-du-jour/`, et un `<Suspense>` autour des liens du header, préparent le passage à Cache Components.
+
 Les composants `Header`, `FilmSearch`, `BigList`, `LikeButton`… de la branche `s02` ont été remplacés par ceux listés ci-dessus. Lisez les commentaires dans les fichiers : ils expliquent les choix, pas seulement le code.
 
 ---
@@ -79,7 +94,9 @@ Les composants `Header`, `FilmSearch`, `BigList`, `LikeButton`… de la branche 
 
 Exercices à faire sur cette branche. Les exercices marqués **sans IA** se font avec l'éditeur et la [documentation officielle](https://nextjs.org/docs) uniquement.
 
-Avant de commencer : copiez `.env.example` en `.env.local` et renseignez `FILMS_API_URL` avec l'adresse donnée en cours, puis relancez `npm run dev`.
+Avant de commencer : copiez `.env.example` en `.env.local` (`FILMS_API_URL=http://localhost:4000`, ou l'adresse donnée en cours), lancez `npm run api` dans un terminal, puis `npm run dev` dans un autre. Ouvrez http://localhost:4000/films : vous devez voir du JSON.
+
+L'API : `GET /films`, `/films/{slug}`, `/films/{slug}/reviews`, `/films/{slug}/similar`. Chaque requête attend 1 s ; ajoutez `?delay=0` dans l'URL pour couper le délai, ou lancez `API_DELAY=2000 npm run api` pour le changer.
 
 ### Exo 1 — Du client au serveur (sans IA)
 
