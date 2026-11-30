@@ -1,6 +1,6 @@
 # BUILD.md — correction de l'exo 3 (séance 2)
 
-Sortie de `npm run build` sur cette branche (Next.js 16.4.2, Turbopack), exos 1 à 4 terminés :
+Sortie de `npm run build` sur cette branche (Next.js 16.4.6, Turbopack), exos 1 à 4 terminés :
 
 ```
 Route (app)
