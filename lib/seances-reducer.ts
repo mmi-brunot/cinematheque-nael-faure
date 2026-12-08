@@ -1,12 +1,12 @@
 export type SeanceAction =
-  | { type: "add"; filmId: string }
-  | { type: "remove"; filmId: string }
+  | { type: "add"; filmId: number }
+  | { type: "remove"; filmId: number }
   | { type: "clear" };
 
 export function seancesReducer(
-  state: string[],
+  state: number[],
   action: SeanceAction,
-): string[] {
+): number[] {
   switch (action.type) {
     case "add":
       return state.includes(action.filmId)

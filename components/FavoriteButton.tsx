@@ -2,7 +2,7 @@
 
 import { useFavorites } from "@/components/FavoritesProvider";
 
-export function FavoriteButton({ filmId }: { filmId: string }) {
+export function FavoriteButton({ filmId }: { filmId: number }) {
   const { favoriteIds, toggleFavorite } = useFavorites();
   const favorite = favoriteIds.includes(filmId);
 

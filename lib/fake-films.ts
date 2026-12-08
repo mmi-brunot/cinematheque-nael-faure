@@ -24,7 +24,7 @@ export function generateFakeFilms(count: number): Film[] {
     const w1 = WORDS[(i * 7) % WORDS.length];
     const w2 = WORDS[(i * 13 + 5) % WORDS.length];
     return {
-      id: `film-factice-${i + 1}`, // S5 : les id sont des textes
+      id: 1000 + i,
       slug: `film-factice-${i + 1}`,
       title: `${w1} et ${w2} n°${i + 1}`,
       year: 1950 + ((i * 37) % 75),

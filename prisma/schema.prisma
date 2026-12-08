@@ -13,7 +13,7 @@ datasource db {
 }
 
 model Film {
-    id        String   @id @default(cuid())
+    id        Int      @id @default(autoincrement()) // 1, 2, 3… comme dans le JSON
     slug      String   @unique            // deux films ne partagent pas une URL
     title     String
     year      Int
@@ -27,11 +27,11 @@ model Film {
 }
 
 model Review {
-    id        String   @id @default(cuid())
+    id        Int      @id @default(autoincrement())
     author    String
     rating    Int
     comment   String
     createdAt DateTime @default(now())
-    filmId    String
+    filmId    Int
     film      Film     @relation(fields: [filmId], references: [id], onDelete: Cascade)
 }

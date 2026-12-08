@@ -8,7 +8,9 @@ const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const db = new PrismaClient({ adapter });
 
 async function main() {
-  // Exo 1 : l'id numérique du JSON est écarté, la base génère le sien (cuid).
+  // Exo 1 : l'id du JSON est écarté, la base numérote elle-même (autoincrement).
+  // Forcer les id 1 à 12 laisserait le compteur PostgreSQL à 1 : le premier
+  // film créé ensuite (exo 3) échouerait sur un id déjà pris.
   // skipDuplicates s'appuie sur le @unique du slug : relancer le seed ne crée
   // pas de doublons.
   const { count } = await db.film.createMany({

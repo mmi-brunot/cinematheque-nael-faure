@@ -8,9 +8,9 @@ export type Genre =
   | "thriller"
   | "science-fiction";
 
-/** Un film du catalogue. S5 : l'id est généré par la base (cuid), c'est un texte. */
+/** Un film du catalogue. S5 : l'id est numéroté par la base (autoincrement). */
 export type Film = {
-  id: string;
+  id: number;
   slug: string;
   title: string;
   year: number;
@@ -25,8 +25,8 @@ export type Film = {
 
 /** Un avis sur un film (S5 : table Review, reliée à Film par filmId). */
 export type Review = {
-  id: string;
-  filmId: string;
+  id: number;
+  filmId: number;
   author: string;
   /** Note de 1 à 5. */
   rating: number;

@@ -23,7 +23,7 @@ export async function getFilmBySlug(slug: string) {
 }
 
 /** Jusqu'à 3 films qui partagent au moins un genre (remplace l'API de S3). */
-export async function getSimilar(film: { id: string; genres: string[] }) {
+export async function getSimilar(film: { id: number; genres: string[] }) {
   return db.film.findMany({
     where: { id: { not: film.id }, genres: { hasSome: film.genres } },
     orderBy: { title: "asc" },

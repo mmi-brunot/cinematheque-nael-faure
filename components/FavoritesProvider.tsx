@@ -10,17 +10,17 @@ import {
 } from "react";
 
 type FavoritesContextValue = {
-  favoriteIds: string[];
+  favoriteIds: number[];
   count: number;
-  toggleFavorite: (filmId: string) => void;
+  toggleFavorite: (filmId: number) => void;
 };
 
 const FavoritesContext = createContext<FavoritesContextValue | null>(null);
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
-  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
 
-  const toggleFavorite = useCallback((filmId: string) => {
+  const toggleFavorite = useCallback((filmId: number) => {
     setFavoriteIds((current) =>
       current.includes(filmId)
         ? current.filter((id) => id !== filmId)

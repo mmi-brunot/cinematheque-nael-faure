@@ -5,7 +5,7 @@ import { useSeances } from "@/components/SeanceProvider";
 // S5, exo 2 : ce Client Component ne peut pas lire la base (Prisma ne s'importe
 // jamais dans un fichier 'use client'). Il reçoit la liste en props, chargée
 // par la page serveur. Avant S5, il importait data/films.json.
-type FilmTitle = { id: string; title: string };
+type FilmTitle = { id: number; title: string };
 
 export function SeanceControls({ films }: { films: FilmTitle[] }) {
   const { filmIds, dispatch } = useSeances();

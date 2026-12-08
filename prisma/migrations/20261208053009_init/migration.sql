@@ -1,6 +1,6 @@
 -- CreateTable
 CREATE TABLE "Film" (
-    "id" TEXT NOT NULL,
+    "id" SERIAL NOT NULL,
     "slug" TEXT NOT NULL,
     "title" TEXT NOT NULL,
     "year" INTEGER NOT NULL,
@@ -16,12 +16,12 @@ CREATE TABLE "Film" (
 
 -- CreateTable
 CREATE TABLE "Review" (
-    "id" TEXT NOT NULL,
+    "id" SERIAL NOT NULL,
     "author" TEXT NOT NULL,
     "rating" INTEGER NOT NULL,
     "comment" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "filmId" TEXT NOT NULL,
+    "filmId" INTEGER NOT NULL,
 
     CONSTRAINT "Review_pkey" PRIMARY KEY ("id")
 );

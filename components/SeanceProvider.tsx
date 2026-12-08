@@ -10,7 +10,7 @@ import {
 import { seancesReducer, type SeanceAction } from "@/lib/seances-reducer";
 
 type SeanceContextValue = {
-  filmIds: string[];
+  filmIds: number[];
   dispatch: (action: SeanceAction) => void;
 };
 

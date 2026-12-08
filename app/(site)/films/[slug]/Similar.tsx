@@ -3,7 +3,7 @@ import { getSimilar } from "@/lib/data";
 
 // S5 : les films similaires viennent de la base (genres en commun), plus de
 // l'API de S3. Toujours streamés dans leur propre <Suspense>.
-export async function Similar({ film }: { film: { id: string; genres: string[] } }) {
+export async function Similar({ film }: { film: { id: number; genres: string[] } }) {
   const similar = await getSimilar(film);
 
   if (similar.length === 0) return <p>Aucun film similaire.</p>;
