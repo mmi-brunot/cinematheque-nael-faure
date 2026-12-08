@@ -71,7 +71,7 @@ export default async function FilmPage({ params }: Props) {
         </div>
       </div>
 
-      <section className="space-y-3">
+      <section id="avis" className="space-y-3">
         <h2 className="text-2xl font-semibold">Avis</h2>
         <Suspense fallback={<p role="status">Chargement des avis…</p>}>
           <Reviews slug={film.slug} />

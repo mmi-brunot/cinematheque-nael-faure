@@ -1,9 +1,13 @@
-import { getReviews } from "@/lib/api";
+import { connection } from "next/server";
+import { getReviews } from "@/lib/reviews";
 
-// Exo 2 : le composant attend LUI-MÊME ses données. Placé sous <Suspense>,
-// il est streamé : la fiche s'affiche sans attendre les avis.
+// S4 : les avis viennent de lib/reviews.ts (mémoire du serveur), plus de l'API.
+// Une lecture synchrone en mémoire serait calculée au build et figée dans la
+// coquille statique : connection() force le rendu à chaque requête.
+// Le composant reste sous <Suspense> dans la page.
 export async function Reviews({ slug }: { slug: string }) {
-  const reviews = await getReviews(slug);
+  await connection(); // rendu à la requête, jamais au build
+  const reviews = getReviews(slug);
 
   if (reviews.length === 0) return <p>Aucun avis pour l&apos;instant.</p>;
 

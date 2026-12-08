@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import type { Film, Review } from "@/lib/types";
+import type { Film } from "@/lib/types";
 
 // Appels à l'API des films (séance 3). Les pages importent ces fonctions au lieu
 // d'écrire des fetch partout : en S5, on remplacera l'API par une base de
@@ -40,13 +40,8 @@ export async function getFilm(slug: string): Promise<Film | null> {
   return res.json();
 }
 
-// Exo 4 : les avis changent souvent et l'auteur veut voir le sien tout de
-// suite → pas de cache. Ils sont streamés sous <Suspense> (exo 2).
-export async function getReviews(slug: string): Promise<Review[]> {
-  const res = await fetch(`${API}/films/${slug}/reviews`);
-  if (!res.ok) throw new Error(`API avis : ${res.status}`);
-  return res.json();
-}
+// S4 : les avis ne viennent plus de l'API mais de lib/reviews.ts (en mémoire),
+// pour pouvoir en écrire avec une Server Action.
 
 export async function getSimilar(slug: string): Promise<Film[]> {
   const res = await fetch(`${API}/films/${slug}/similar`);
