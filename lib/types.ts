@@ -15,7 +15,8 @@ export type Film = {
   title: string;
   year: number;
   director: string;
-  genres: Genre[];
+  /** Identifiants de genres (voir Genre). S5 : la base renvoie String[], d'où string[]. */
+  genres: string[];
   /** Durée en minutes. */
   duration: number;
   synopsis: string;
