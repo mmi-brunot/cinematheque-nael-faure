@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Film {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique
+  title     String
+  year      Int
+  director  String
+  genres    String[]
+  duration  Int
+  synopsis  String
+  poster    String
+  createdAt DateTime @default(now())
+  reviews   Review[]
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  author    String
+  rating    Int      // 1 à 5, vérifié par Zod
+  comment   String
+  createdAt DateTime @default(now())
+  filmId    Int
+  film      Film     @relation(fields: [filmId], references: [id], onDelete: Cascade)
+}
