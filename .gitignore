@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# S5 : client Prisma généré (npx prisma generate)
+/app/generated/prisma

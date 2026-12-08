@@ -3,34 +3,32 @@
 Mini-application de catalogue de films, enrichie à chaque séance. Chaque séance a sa branche : `s01`, `s02`, `s03`… La branche d'une séance contient la correction de la précédente, pour que personne ne reste bloqué.
 
 - Next.js 16.4 (App Router), React 19, TypeScript, Tailwind CSS 4
-- Node.js 20.9 ou plus récent
+- Node.js 20.19 ou plus récent (minimum de Prisma 7 ; Node 22 recommandé)
 
-**Vous êtes sur la branche `s04`** : elle contient la correction de la séance 3 (données et rendu). Les consignes détaillées de chaque séance sont sur le site du cours.
+**Vous êtes sur la branche `s05`** : elle contient la correction de la séance 4 (Server Actions, Zod, `useActionState`, avis en mémoire). Les consignes détaillées de chaque séance sont sur le site du cours.
 
 ## Récupérer la branche de la séance
-
-Si votre dépôt et le lien `upstream` sont déjà en place (séance 1) :
 
 ```bash
 git status                 # doit être propre : committez avant de changer de branche
 git fetch upstream
-git switch s04             # crée la branche s04 à partir de upstream/s04
-npm install
-npm install zod            # Zod 4 : vérifiez la version dans package.json
+git switch s05             # crée la branche s05 à partir de upstream/s05
+npm install                # installe Zod, ajouté en S4
+node -v                    # 20.19 ou plus récent, exigé par Prisma 7
 ```
 
-`.env.local` (créé en S3) reste en place quand on change de branche. Sinon : `cp .env.example .env.local` (Windows : `copy .env.example .env.local`).
+Puis, dans deux terminaux : `npm run api` et `npm run dev`, comme en S3 et S4. L'API sert encore les films jusqu'à l'exo 2, où la base prend le relais.
 
-Puis, dans **deux terminaux** :
+Si `git switch s05` répond que la branche est ambiguë, utilisez `git switch -c s05 --track upstream/s05`.
 
-```bash
-npm run api    # terminal 1 : l'API des films sur http://localhost:4000
-npm run dev    # terminal 2 : l'application sur http://localhost:3000
-```
+Votre travail de la séance 4 reste sur votre branche `s04` : il n'est pas fusionné dans `s05`.
 
-Si `git switch s04` répond que la branche est ambiguë, utilisez `git switch -c s04 --track upstream/s04`.
+### La base de données (exo 1)
 
-Votre travail de la séance 3 reste sur votre branche `s03` : il n'est pas fusionné dans `s04`.
+- Créez votre base **avant la séance** sur Neon ou Prisma Postgres (offres gratuites).
+- La chaîne de connexion va dans **`.env`** (lu par Prisma **et** par Next.js), jamais dans Git. `.env.example` liste les variables attendues, sans leurs valeurs.
+- Installez **Prisma 7** en fixant la version (`prisma@7`, `@prisma/client@7`) : sur npm, le tag `latest` pointe vers une préversion de Prisma 8.
+- Vérifiez avec `git status` que `.env` n'apparaît pas avant votre premier commit.
 
 ## Structure
 
@@ -41,6 +39,9 @@ app/
   (site)/                 pages publiques, avec le header
     films/page.tsx        /films : liste chargée sur le serveur, filtre par genre et recherche (?genre=, ?q=)
     films/[slug]/         fiche film : page, Reviews, Similar, loading, error, not-found
+      actions.ts          Server Actions : addReview (Zod), likeFilm (S4)
+      ReviewForm.tsx      formulaire d'avis (useActionState), SubmitButton.tsx (useFormStatus)
+      Likes.tsx, LikeButton.tsx   « J'aime » optimiste (useOptimistic)
     a-propos/  mes-seances/  perf/  film-du-jour/  recherche/  realisateurs/[nom]/
   (admin)/                administration, sans le header public
 components/
@@ -50,59 +51,25 @@ components/
   FilmCard.tsx, FilmGrid.tsx, NavLink.tsx, SearchForm.tsx, …
 lib/
   api.ts                  appels à l'API des films : getFilms, getFilmsByGenre, getFilm, getSimilar
-  reviews.ts              les avis, dans un tableau en mémoire (S4)
+  reviews.ts              les avis, dans un tableau en mémoire (S4) : remplacé par la base en S5
+  likes.ts                les « J'aime », en mémoire (S4)
+  schemas.ts              schéma Zod des avis (S4)
   genres.ts               libellés des genres
   films.ts                lecture de data/films.json (accueil, admin, recherche, réalisateurs)
   types.ts                types Film et Review
 api/server.mjs            l'API des films (npm run api)
-data/                     films.json, reviews.json
+data/                     films.json (données du seed en S5), reviews.json
+exercices/exo4-stats.md   la page /stats de l'exo 4 de S5, à copier après l'exo 1
 ```
 
-## Correction de la séance 3 : où regarder
+## Correction de la séance 4 : où regarder
 
 | Exercice | Fichiers |
 | --- | --- |
-| Exo 1 · Du client au serveur | `next.config.ts` (`cacheComponents: true`), `lib/api.ts` (`getFilms`), `components/FilmList.tsx` ; `FilmsClient.tsx` et `app/api/films/route.ts` sont supprimés |
-| Exo 2 · Chasse à la cascade | `app/(site)/films/[slug]/page.tsx`, `Reviews.tsx`, `Similar.tsx` (chacun sous `<Suspense>`) ; bonus : `getFilm` avec `'use cache'` et `cacheLife('days')` |
-| Exo 3 · Filtre par genre | `app/(site)/films/page.tsx` (`searchParams` lu sous `<Suspense>`), `components/GenreFilter.tsx`, `components/FilmFilterForm.tsx`, `lib/genres.ts`, `getFilmsByGenre` dans `lib/api.ts` |
-| Exo 4 · Débat express | commentaires de `lib/api.ts` : catalogue en cache (`hours`), avis sans cache |
-
-Mesures de l'exo 2 (API à 1 s par requête) : cascade 3 s ; `Promise.all` 1 s, mais rien ne s'affiche avant ; streaming : titre à 1 s, avis à 2 s ; avec `getFilm` en cache, titre immédiat.
-
-Piège de l'exo 2 : avec `Promise.all`, un slug inconnu affiche `error.tsx` au lieu de la page introuvable, car l'API renvoie 404 pour les avis d'un film inconnu.
-
-**Changement de départ de S4** : les avis ne viennent plus de l'API. Ils sont dans `lib/reviews.ts`, un tableau en mémoire (initialisé avec `data/reviews.json`), lu par `Reviews.tsx` avec `connection()`. Ils disparaissent à chaque redémarrage de `npm run dev` : c'est voulu, la base de données arrive en S5.
-
----
-
-## Séance 4 — Server Actions et formulaires
-
-Exercices à faire sur cette branche. Les exercices marqués **sans IA** se font avec l'éditeur et la [documentation officielle](https://nextjs.org/docs) uniquement.
-
-### Exo 1 — Ajouter un avis (sans IA)
-
-1. Sous la fiche film, un formulaire : pseudo, note de 1 à 5, commentaire.
-2. Une Server Action dans `actions.ts` lit le `FormData`, enregistre l'avis avec `addReview` de `lib/reviews.ts` et appelle `revalidatePath`.
-3. La liste des avis s'affiche sous le formulaire.
-4. Désactivez JavaScript dans les DevTools et publiez un deuxième avis.
-
-**Réussi si** l'avis apparaît dans la liste sans rechargement manuel, avec et sans JavaScript, et que l'onglet Réseau montre une requête POST.
-
-### Exo 2 — Formulaire blindé
-
-1. Dans `lib/schemas.ts`, un schéma Zod : pseudo de 2 à 30 caractères, note entière de 1 à 5, commentaire de 10 à 500 caractères. Messages en français.
-2. L'action utilise `safeParse` et renvoie les erreurs par champ.
-3. Le formulaire passe en Client Component avec `useActionState` : une erreur sous chaque champ concerné.
-4. En cas d'erreur, les valeurs saisies restent dans les champs.
-5. Le bouton affiche « Envoi… » et est désactivé pendant la requête, grâce à `useFormStatus`.
-
-**Réussi si** un envoi avec un pseudo d'un caractère et une note de 7 (après avoir retiré `max` dans les DevTools) affiche deux messages sous les bons champs, sans perdre le commentaire.
-
-### Exo 3 — Attaque et défense (sans IA)
-
-En binôme : l'attaquant retire `required`, `min`, `max`, `maxLength` dans les DevTools, envoie des données invalides, puis rejoue la requête POST copiée en cURL. Le défenseur vérifie qu'aucun avis invalide n'est enregistré. On inverse les rôles.
-
-**Réussi si** aucune donnée invalide n'est enregistrée et que chacun a noté ci-dessous une attaque tentée et la ligne de schéma qui l'a bloquée.
+| Exo 1 · Ajouter un avis | `app/(site)/films/[slug]/actions.ts` (`addReview`, `revalidatePath`), `ReviewForm.tsx` (`addReview.bind(null, slug)`), `Reviews.tsx` (`connection()`), `lib/reviews.ts` |
+| Exo 2 · Formulaire blindé | `lib/schemas.ts` (Zod 4 : `{ error: … }`, `z.coerce.number()`), `actions.ts` (`safeParse`, `z.flattenError`, valeurs renvoyées), `ReviewForm.tsx` (`useActionState`, `defaultValue`, `aria-describedby`), `SubmitButton.tsx` (`useFormStatus`) |
+| Exo 3 · Attaque et défense | Le schéma, plus la vérification du slug dans l'action (`getFilm`) : le slug passé par `bind` voyage lui aussi par le navigateur. Exemples d'attaques et de lignes qui les bloquent ci-dessous. |
+| Exo 4 · Optimiste (bonus) | `lib/likes.ts`, `likeFilm` dans `actions.ts` (échec renvoyé, pas lancé), `Likes.tsx` (lecture avec `connection()`), `LikeButton.tsx` (`useOptimistic`) |
 
 | Attaque tentée | Ligne du schéma qui l'a bloquée |
 | --- | --- |
@@ -112,18 +79,55 @@ En binôme : l'attaquant retire `required`, `min`, `max`, `maxLength` dans les D
 | Pseudo de trois espaces | `.trim()` puis `.min(2, …)` sur `author` |
 | Commentaire de 600 caractères | `.max(500, { error: "500 caractères maximum." })` |
 | Champ `comment` retiré de la requête | `z.string({ error: "Le commentaire est obligatoire." })` (`formData.get` renvoie `null`) |
-| Slug modifié dans le champ caché de l'action (`pas-un-film`) | pas dans le schéma : `getFilm(slug)` dans l'action renvoie « Film introuvable. » |
+| Slug modifié dans le champ caché de l'action | hors schéma : `getFilm(slug)` dans l'action renvoie « Film introuvable. » |
 
-### Exo 4 — Optimiste (bonus)
+Lisez les commentaires dans ces fichiers : ils expliquent les choix, pas seulement le code. En S5, seules les lignes « enregistrer » et « lire » changent : `saveReview(…)` devient `db.review.create(…)`, et `getReviews(slug)` devient une lecture Prisma.
 
-Un bouton « J'aime » avec son compteur, qui augmente immédiatement grâce à `useOptimistic`. La Server Action attend 1 s et échoue une fois sur deux (`Math.random() < 0.5`) en renvoyant un échec, sans `throw`.
+---
 
-**Réussi si** le compteur monte tout de suite, puis redescend tout seul quand l'action échoue, sans page d'erreur.
+## Séance 5 — Base de données
+
+Exercices du matin, sur cette branche. Les exercices marqués **sans IA** se font avec l'éditeur et la documentation uniquement.
+
+### Exo 1 — Schéma et seed
+
+1. Installez Prisma 7 et initialisez-le (notion 2.2). Collez votre `DATABASE_URL` dans `.env` et vérifiez que `.env` est ignoré par Git.
+2. Complétez `schema.prisma` : le modèle `Film` et un modèle `Review` avec auteur, note de 1 à 5, commentaire, date de création et relation vers `Film`.
+3. Lancez la première migration (`--name init`), puis `prisma generate`.
+4. Écrivez `prisma/seed.ts` pour insérer les 12 films de `data/films.json`, et lancez-le deux fois de suite.
+5. Créez `lib/db.ts` avec le client unique.
+
+**Réussi si** Prisma Studio affiche exactement 12 films après deux exécutions du seed, et que le dossier `prisma/migrations/` est commité.
+
+### Exo 2 — Brancher la lecture (sans IA)
+
+1. Créez `lib/data.ts` et faites lire la base à la liste `/films`, à la fiche `/films/[slug]` et au filtre par genre (`?genre=…`).
+2. Sur la fiche, affichez les avis avec `include`, triés du plus récent au plus ancien.
+3. Supprimez tout import de `data/films.json` dans `app/` et `components/`.
+4. Branchez l'action `addReview` de S4 sur `db.review.create`.
+
+**Réussi si** un avis ajouté reste affiché après un arrêt et un redémarrage de `npm run dev`, et qu'un film modifié dans Prisma Studio apparaît modifié sur le site.
+
+### Exo 3 — Mini back-office
+
+1. `/admin/films` : un tableau (titre, année, réalisateur, nombre d'avis), avec sur chaque ligne un lien Modifier et un bouton Supprimer.
+2. `/admin/films/new` : un formulaire de création ; `/admin/films/[id]/edit` : le même formulaire, prérempli.
+3. Le bouton Supprimer demande une confirmation.
+4. Un seul schéma Zod `FilmSchema` sert à la création et à la modification. Les genres sont saisis séparés par des virgules.
+
+**Réussi si** vous créez, modifiez puis supprimez un film sans quitter le navigateur ; une année à 1700 ou un titre vide est refusé avec un message sous le champ ; un slug déjà utilisé produit un message lisible, pas une page d'erreur.
+
+### Exo 4 — Le piège N+1
+
+La page `/stats` est fournie dans [`exercices/exo4-stats.md`](exercices/exo4-stats.md) : copiez-la dans `app/(site)/stats/page.tsx` une fois l'exo 1 terminé. Activez le journal `'query'` dans `lib/db.ts`, comptez les requêtes SQL, expliquez ce nombre en deux phrases, puis réécrivez la page pour n'avoir plus qu'une requête.
+
+**Réussi si** vous avez compté 13 requêtes avant et 1 après, avec le même affichage.
 
 ### En fin de séance
 
 ```bash
+git status                 # .env ne doit PAS apparaître
 git add .
-git commit -m "S4 : exercices"
-git push -u origin s04
+git commit -m "S5 : exercices"
+git push -u origin s05
 ```
