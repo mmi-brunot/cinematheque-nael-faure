@@ -6,6 +6,8 @@ import { Suspense } from "react";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { getFilm } from "@/lib/api";
 import { slugify } from "@/lib/slug";
+import { Likes } from "./Likes";
+import { ReviewForm } from "./ReviewForm";
 import { Reviews } from "./Reviews";
 import { Similar } from "./Similar";
 
@@ -63,6 +65,10 @@ export default async function FilmPage({ params }: Props) {
           </p>
           <p>{film.synopsis}</p>
           <FavoriteButton filmId={film.id} />
+          {/* S4, exo 4 : « J'aime » optimiste, compteur lu à chaque requête */}
+          <Suspense fallback={<p>♥ J&apos;aime</p>}>
+            <Likes slug={film.slug} />
+          </Suspense>
           <p>
             <Link href="/films" className="underline">
               ← Retour au catalogue
@@ -73,6 +79,8 @@ export default async function FilmPage({ params }: Props) {
 
       <section id="avis" className="space-y-3">
         <h2 className="text-2xl font-semibold">Avis</h2>
+        {/* S4, exos 1 et 2 : formulaire branché sur une Server Action */}
+        <ReviewForm slug={film.slug} />
         <Suspense fallback={<p role="status">Chargement des avis…</p>}>
           <Reviews slug={film.slug} />
         </Suspense>

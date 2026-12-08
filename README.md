@@ -106,7 +106,13 @@ En binôme : l'attaquant retire `required`, `min`, `max`, `maxLength` dans les D
 
 | Attaque tentée | Ligne du schéma qui l'a bloquée |
 | --- | --- |
-| | |
+| Note de 7 après avoir retiré `max` dans les DevTools | `.max(5, { error: "Note entre 1 et 5." })` |
+| Note « abc » rejouée en cURL | `z.coerce.number({ error: "La note doit être un nombre." })` |
+| Note de 2,5 | `.int({ error: "La note doit être un entier." })` |
+| Pseudo de trois espaces | `.trim()` puis `.min(2, …)` sur `author` |
+| Commentaire de 600 caractères | `.max(500, { error: "500 caractères maximum." })` |
+| Champ `comment` retiré de la requête | `z.string({ error: "Le commentaire est obligatoire." })` (`formData.get` renvoie `null`) |
+| Slug modifié dans le champ caché de l'action (`pas-un-film`) | pas dans le schéma : `getFilm(slug)` dans l'action renvoie « Film introuvable. » |
 
 ### Exo 4 — Optimiste (bonus)
 
