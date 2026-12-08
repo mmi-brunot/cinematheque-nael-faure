@@ -2,9 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getFilm } from "@/lib/api";
+import { db } from "@/lib/db";
 import { addLike } from "@/lib/likes";
-import { addReview as saveReview } from "@/lib/reviews";
 import { reviewSchema } from "@/lib/schemas";
 
 // Une Server Action est une porte publique : n'importe qui peut envoyer une
@@ -41,12 +40,16 @@ export async function addReview(
     return { errors: z.flattenError(result.error).fieldErrors, values };
   }
 
-  // Le slug passe lui aussi par le navigateur : on vérifie que le film existe.
-  if (typeof slug !== "string" || !(await getFilm(slug))) {
-    return { message: "Film introuvable.", values };
-  }
+  // Le slug passe lui aussi par le navigateur : on vérifie que le film existe,
+  // et on récupère son id, nécessaire pour relier l'avis (clé étrangère).
+  const film =
+    typeof slug === "string"
+      ? await db.film.findUnique({ where: { slug }, select: { id: true } })
+      : null;
+  if (!film) return { message: "Film introuvable.", values };
 
-  saveReview({ slug, ...result.data }); // uniquement les données validées
+  // S5, exo 2 : la seule ligne qui change depuis S4. L'avis est en base.
+  await db.review.create({ data: { ...result.data, filmId: film.id } });
   revalidatePath(`/films/${slug}`); // la fiche à jour revient avec la réponse
   return { ok: true };
 }
@@ -56,7 +59,10 @@ export async function addReview(
 export async function likeFilm(slug: string): Promise<{ ok: boolean }> {
   await new Promise((r) => setTimeout(r, 1000));
   if (Math.random() < 0.5) return { ok: false }; // rien n'est enregistré
-  if (typeof slug !== "string" || !(await getFilm(slug))) return { ok: false };
+  const exists =
+    typeof slug === "string" &&
+    (await db.film.count({ where: { slug } })) > 0;
+  if (!exists) return { ok: false };
 
   addLike(slug);
   revalidatePath(`/films/${slug}`);

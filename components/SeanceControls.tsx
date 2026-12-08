@@ -1,19 +1,20 @@
 "use client";
 
-import films from "@/data/films.json";
-import type { Film } from "@/lib/types";
 import { useSeances } from "@/components/SeanceProvider";
 
-const catalogue = films as Film[];
+// S5, exo 2 : ce Client Component ne peut pas lire la base (Prisma ne s'importe
+// jamais dans un fichier 'use client'). Il reçoit la liste en props, chargée
+// par la page serveur. Avant S5, il importait data/films.json.
+type FilmTitle = { id: string; title: string };
 
-export function SeanceControls() {
+export function SeanceControls({ films }: { films: FilmTitle[] }) {
   const { filmIds, dispatch } = useSeances();
 
   return (
     <section className="space-y-4">
       <h2 className="text-2xl font-semibold">Ma liste de séances</h2>
       <ul className="space-y-2">
-        {catalogue.map((film) => {
+        {films.map((film) => {
           const selected = filmIds.includes(film.id);
 
           return (

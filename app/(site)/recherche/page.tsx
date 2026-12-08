@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { FilmGrid } from "@/components/FilmGrid";
 import { SearchForm } from "@/components/SearchForm";
-import { searchFilms } from "@/lib/films";
+import { searchFilms } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Recherche" };
 
@@ -12,7 +12,7 @@ type Props = { searchParams: Promise<{ q?: string | string[] }> };
 export default async function SearchPage({ searchParams }: Props) {
   const { q } = await searchParams;
   const query = (Array.isArray(q) ? q[0] : q)?.trim() ?? "";
-  const results = searchFilms(query);
+  const results = await searchFilms(query);
 
   return (
     <section className="space-y-6">

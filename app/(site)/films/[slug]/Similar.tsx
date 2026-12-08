@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { getSimilar } from "@/lib/api";
+import { getSimilar } from "@/lib/data";
 
-// Exo 2 : même principe que Reviews, streamé dans son propre <Suspense>.
-export async function Similar({ slug }: { slug: string }) {
-  const similar = await getSimilar(slug);
+// S5 : les films similaires viennent de la base (genres en commun), plus de
+// l'API de S3. Toujours streamés dans leur propre <Suspense>.
+export async function Similar({ film }: { film: { id: string; genres: string[] } }) {
+  const similar = await getSimilar(film);
 
   if (similar.length === 0) return <p>Aucun film similaire.</p>;
 
