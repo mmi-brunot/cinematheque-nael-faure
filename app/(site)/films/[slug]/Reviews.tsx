@@ -1,14 +1,8 @@
-import { connection } from "next/server";
-import { getReviews } from "@/lib/reviews";
+type ReviewItem = { id: number; author: string; rating: number; comment: string };
 
-// S4 : les avis viennent de lib/reviews.ts (mémoire du serveur), plus de l'API.
-// Une lecture synchrone en mémoire serait calculée au build et figée dans la
-// coquille statique : connection() force le rendu à chaque requête.
-// Le composant reste sous <Suspense> dans la page.
-export async function Reviews({ slug }: { slug: string }) {
-  await connection(); // rendu à la requête, jamais au build
-  const reviews = getReviews(slug);
-
+// S5 : les avis arrivent avec le film (include dans getFilmBySlug, lib/data.ts),
+// déjà triés du plus récent au plus ancien. Plus de requête ici.
+export function Reviews({ reviews }: { reviews: ReviewItem[] }) {
   if (reviews.length === 0) return <p>Aucun avis pour l&apos;instant.</p>;
 
   return (

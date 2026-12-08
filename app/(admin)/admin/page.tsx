@@ -1,14 +1,26 @@
 import Link from "next/link";
-import { getFilms } from "@/lib/films";
+import { Suspense } from "react";
+import { getFilms } from "@/lib/data";
 
 // /admin : le dossier (admin) n'apparaît pas dans l'URL.
 // La protection par connexion arrivera avec Better Auth.
+// S5 : la lecture de la base est sous <Suspense> (exigé par Cache Components).
 export default function AdminPage() {
-  const films = getFilms();
-
   return (
     <section className="space-y-6">
       <h1 className="text-3xl font-bold">Tableau de bord</h1>
+      <Suspense fallback={<p role="status">Chargement des films…</p>}>
+        <FilmTable />
+      </Suspense>
+    </section>
+  );
+}
+
+async function FilmTable() {
+  const films = await getFilms();
+
+  return (
+    <>
       <p>{films.length} films au catalogue.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -34,6 +46,6 @@ export default function AdminPage() {
           </tbody>
         </table>
       </div>
-    </section>
+    </>
   );
 }

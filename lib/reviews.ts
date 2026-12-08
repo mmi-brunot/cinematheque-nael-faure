@@ -1,38 +1,23 @@
-import initialReviews from "@/data/reviews.json";
+import "server-only";
+import { db } from "@/lib/db";
 import type { Review } from "@/lib/types";
 
-// Séance 4 : les avis sont stockés dans un tableau, dans la mémoire du serveur.
-// Ils disparaissent à chaque redémarrage de npm run dev : c'est voulu.
-// La base de données arrive en S5 ; seules ces fonctions changeront alors.
-//
-// Le tableau est rangé sur globalThis pour survivre au rechargement à chaud
-// (chaque sauvegarde d'un fichier réexécute les modules en développement).
-const store = globalThis as unknown as { reviews?: Review[] };
-store.reviews ??= [...(initialReviews as Review[])];
+// S5 : les avis sont dans la base PostgreSQL (Neon), plus dans un tableau.
+// Ils survivent aux redémarrages de npm run dev.
 
 /** Les avis d'un film, du plus récent au plus ancien. */
-export function getReviews(slug: string): Review[] {
-  return store
-    .reviews!.filter((r) => r.filmSlug === slug)
-    .sort((a, b) => b.id - a.id);
-}
+export async function getReviews(slug: string): Promise<Review[]> {
+  const rows = await db.review.findMany({
+    where: { film: { slug } }, // filtre sur la relation : le film qui a ce slug
+    orderBy: { createdAt: "desc" },
+  });
 
-/** Enregistre un avis et le renvoie. Aucune vérification ici : c'est le
- *  rôle de la Server Action, avant d'appeler cette fonction (exo 2). */
-export function addReview(input: {
-  slug: string;
-  author: string;
-  rating: number;
-  comment: string;
-}): Review {
-  const reviews = store.reviews!;
-  const review: Review = {
-    id: Math.max(0, ...reviews.map((r) => r.id)) + 1,
-    filmSlug: input.slug,
-    author: input.author,
-    rating: input.rating,
-    comment: input.comment,
-  };
-  reviews.push(review);
-  return review;
+  // Même forme qu'en S4 : les composants qui affichent les avis ne changent pas.
+  return rows.map((r) => ({
+    id: r.id,
+    filmSlug: slug,
+    author: r.author,
+    rating: r.rating,
+    comment: r.comment,
+  }));
 }

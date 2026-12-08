@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { getSimilar } from "@/lib/api";
+import { getSimilar } from "@/lib/data";
 
-// Exo 2 : même principe que Reviews, streamé dans son propre <Suspense>.
+// Streamé dans son propre <Suspense>. S5 : lit la base au lieu de l'API.
 export async function Similar({ slug }: { slug: string }) {
   const similar = await getSimilar(slug);
 

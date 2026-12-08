@@ -2,9 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getFilm } from "@/lib/api";
+import { db } from "@/lib/db";
 import { addLike } from "@/lib/likes";
-import { addReview as saveReview } from "@/lib/reviews";
 import { reviewSchema } from "@/lib/schemas";
 
 // Une Server Action est une porte publique : n'importe qui peut envoyer une
@@ -17,8 +16,8 @@ export type ReviewState = {
   ok?: boolean;
 };
 
-// Exos 1 et 2 : avec useActionState, l'action reçoit l'état précédent puis le
-// FormData. Le slug est ajouté en premier argument par bind, dans ReviewForm.
+// Avec useActionState, l'action reçoit l'état précédent puis le FormData.
+// Le slug est ajouté en premier argument par bind, dans ReviewForm.
 export async function addReview(
   slug: string,
   prevState: ReviewState,
@@ -29,7 +28,6 @@ export async function addReview(
     rating: formData.get("rating"),
     comment: formData.get("comment"),
   };
-  // Valeurs renvoyées telles quelles pour réafficher le formulaire (exo 2)
   const values = {
     author: String(raw.author ?? ""),
     rating: String(raw.rating ?? ""),
@@ -41,22 +39,34 @@ export async function addReview(
     return { errors: z.flattenError(result.error).fieldErrors, values };
   }
 
-  // Le slug passe lui aussi par le navigateur : on vérifie que le film existe.
-  if (typeof slug !== "string" || !(await getFilm(slug))) {
+  // Le slug passe par le navigateur : on vérifie que le film existe en base.
+  if (typeof slug !== "string") {
+    return { message: "Film introuvable.", values };
+  }
+  const film = await db.film.findUnique({
+    where: { slug },
+    select: { id: true },
+  });
+  if (!film) {
     return { message: "Film introuvable.", values };
   }
 
-  saveReview({ slug, ...result.data }); // uniquement les données validées
-  revalidatePath(`/films/${slug}`); // la fiche à jour revient avec la réponse
+  // S4 : saveReview(…) dans un tableau en mémoire. S5 : la base.
+  await db.review.create({
+    data: { ...result.data, filmId: film.id }, // uniquement les données validées
+  });
+
+  revalidatePath(`/films/${slug}`);
   return { ok: true };
 }
 
-// Exo 4 (bonus) : une action lente qui échoue une fois sur deux.
-// Un échec prévu se RENVOIE (pas de throw, sinon error.tsx s'affiche).
+// Exo 4 de S4 (bonus) : une action lente qui échoue une fois sur deux.
 export async function likeFilm(slug: string): Promise<{ ok: boolean }> {
   await new Promise((r) => setTimeout(r, 1000));
-  if (Math.random() < 0.5) return { ok: false }; // rien n'est enregistré
-  if (typeof slug !== "string" || !(await getFilm(slug))) return { ok: false };
+  if (Math.random() < 0.5) return { ok: false };
+  if (typeof slug !== "string") return { ok: false };
+  const film = await db.film.findUnique({ where: { slug }, select: { id: true } });
+  if (!film) return { ok: false };
 
   addLike(slug);
   revalidatePath(`/films/${slug}`);

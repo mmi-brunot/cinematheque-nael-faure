@@ -1,19 +1,19 @@
 "use client";
 
-import films from "@/data/films.json";
-import type { Film } from "@/lib/types";
 import { useSeances } from "@/components/SeanceProvider";
 
-const catalogue = films as Film[];
+// S5 : les films sont lus dans la base par la page (Server Component) et
+// reçus en props. Un composant client ne peut pas interroger la base.
+type Props = { films: { id: number; title: string }[] };
 
-export function SeanceControls() {
+export function SeanceControls({ films }: Props) {
   const { filmIds, dispatch } = useSeances();
 
   return (
     <section className="space-y-4">
       <h2 className="text-2xl font-semibold">Ma liste de séances</h2>
       <ul className="space-y-2">
-        {catalogue.map((film) => {
+        {films.map((film) => {
           const selected = filmIds.includes(film.id);
 
           return (

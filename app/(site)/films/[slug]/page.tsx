@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FavoriteButton } from "@/components/FavoriteButton";
-import { getFilm } from "@/lib/api";
+import { getFilmBySlug } from "@/lib/data";
 import { slugify } from "@/lib/slug";
 import { Likes } from "./Likes";
 import { ReviewForm } from "./ReviewForm";
@@ -14,27 +14,23 @@ import { Similar } from "./Similar";
 type Props = { params: Promise<{ slug: string }> };
 
 // Titre de l'onglet = nom du film (« … · Cinémathèque » grâce au template).
-// Même URL que dans la page : Next.js ne fait qu'une requête getFilm par rendu.
+// getFilmBySlug est enveloppée dans cache() : une seule requête SQL par rendu.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const film = await getFilm(slug);
+  const film = await getFilmBySlug(slug);
   if (!film) return { title: "Film introuvable" };
   return { title: film.title, description: film.synopsis };
 }
 
-// S3 : la fiche lit l'API à chaque requête. Le generateStaticParams de S2 est
-// retiré : il obligerait l'API à tourner pendant npm run build.
+// S5 : la fiche lit la base à chaque requête (loading.tsx fournit le <Suspense>).
+// Pas de generateStaticParams : la base serait interrogée pendant npm run build.
 
 export default async function FilmPage({ params }: Props) {
   const { slug } = await params;
 
-  // Exo 2, les trois étapes mesurées (API à 1 s par requête) :
-  //   cascade       3 await successifs                   ≈ 3 s
-  //   parallèle     Promise.all([getFilm, getReviews, …]) ≈ 1 s, tout d'un coup
-  //   streaming     ci-dessous : fiche à 1 s, avis et similaires à 2 s,
-  //                 et fiche immédiate dès que getFilm est en cache (bonus)
-  // Seul le film est attendu ici : il faut le connaître pour notFound().
-  const film = await getFilm(slug);
+  // S5 : une seule requête ramène le film ET ses avis (include, triés du
+  // plus récent au plus ancien, voir lib/data.ts).
+  const film = await getFilmBySlug(slug);
   if (!film) notFound(); // interrompt le rendu, affiche not-found.tsx
 
   return (
@@ -81,9 +77,7 @@ export default async function FilmPage({ params }: Props) {
         <h2 className="text-2xl font-semibold">Avis</h2>
         {/* S4, exos 1 et 2 : formulaire branché sur une Server Action */}
         <ReviewForm slug={film.slug} />
-        <Suspense fallback={<p role="status">Chargement des avis…</p>}>
-          <Reviews slug={film.slug} />
-        </Suspense>
+        <Reviews reviews={film.reviews} />
       </section>
 
       <section className="space-y-3">
