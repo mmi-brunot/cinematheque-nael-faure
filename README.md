@@ -25,10 +25,27 @@ Votre travail de la séance 4 reste sur votre branche `s04` : il n'est pas fusio
 
 ### La base de données (exo 1)
 
-- Créez votre base **avant la séance** sur Neon ou Prisma Postgres (offres gratuites).
-- La chaîne de connexion va dans **`.env`** (lu par Prisma **et** par Next.js), jamais dans Git. `.env.example` liste les variables attendues, sans leurs valeurs.
-- Installez **Prisma 7** en fixant la version (`prisma@7`, `@prisma/client@7`) : sur npm, le tag `latest` pointe vers une préversion de Prisma 8.
-- Vérifiez avec `git status` que `.env` n'apparaît pas avant votre premier commit.
+Créez votre base **avant la séance** sur [Neon](https://console.neon.tech) (offre gratuite) :
+
+1. Créez un projet : une base vide `neondb` est créée avec lui.
+2. À « Your connection strings are ready », choisissez **2. Just give me the connection strings**.
+3. Copiez **les deux variables**, `DATABASE_URL` (URL directe) et `DATABASE_URL_POOLED` (hôte en `-pooler`), dans **`.env`**.
+4. À « Next, set up Claude Code to work with Neon », choisissez **2. Skip for now**.
+
+Puis, dans le projet :
+
+```bash
+npm install -D prisma@7 tsx @types/pg
+npm install @prisma/client@7 @prisma/adapter-pg pg dotenv
+npx prisma init --output ../app/generated/prisma --no-skills
+```
+
+- **Fixez la version 7** (`prisma@7`, `@prisma/client@7`) : sur npm, le tag `latest` pointe vers une préversion de Prisma 8.
+- **`--no-skills`** évite que `init` crée `.claude/`, `.agents/`, `.windsurf/` et `skills-lock.json` (des fiches pour assistants IA). Si c'est déjà fait : `Remove-Item -Recurse -Force .claude, .agents, .windsurf, skills-lock.json` (PowerShell).
+- Le fichier de configuration créé s'appelle **`prisma7.config.ts`** (le cours écrit `prisma.config.ts`) : les deux noms fonctionnent, gardez celui qui a été créé.
+- `init` écrit dans `.env` une `DATABASE_URL` d'exemple en `prisma+postgres://localhost…` : **remplacez-la** par vos deux lignes Neon.
+- Ignorez le message « Run prisma db pull » : la base est vide, c'est `npx prisma migrate dev` qui crée les tables. Lancez toujours le CLI avec **`npx`**.
+- Vérifiez avec `git status` que `.env` n'apparaît pas avant votre premier commit. `.env.example` liste les variables attendues, sans leurs valeurs.
 
 ## Structure
 
@@ -91,7 +108,7 @@ Exercices du matin, sur cette branche. Les exercices marqués **sans IA** se fon
 
 ### Exo 1 — Schéma et seed
 
-1. Installez Prisma 7 et initialisez-le (notion 2.2). Collez votre `DATABASE_URL` dans `.env` et vérifiez que `.env` est ignoré par Git.
+1. Installez Prisma 7 et initialisez-le avec `--no-skills` (notion 2.2). Dans `.env`, remplacez la `DATABASE_URL` d'exemple par vos deux lignes Neon, et vérifiez que `.env` est ignoré par Git.
 2. Complétez `schema.prisma` : le modèle `Film` et un modèle `Review` avec auteur, note de 1 à 5, commentaire, date de création et relation vers `Film`.
 3. Lancez la première migration (`--name init`), puis `prisma generate`.
 4. Écrivez `prisma/seed.ts` pour insérer les 12 films de `data/films.json`, et lancez-le deux fois de suite.
