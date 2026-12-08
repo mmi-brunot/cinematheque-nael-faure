@@ -29,7 +29,7 @@ Créez votre base **avant la séance** sur [Neon](https://console.neon.tech) (of
 
 1. Créez un projet : une base vide `neondb` est créée avec lui.
 2. À « Your connection strings are ready », choisissez **2. Just give me the connection strings**.
-3. Copiez **les deux variables**, `DATABASE_URL` (URL directe) et `DATABASE_URL_POOLED` (hôte en `-pooler`), dans **`.env`**.
+3. Copiez **les deux variables**, `DATABASE_URL` (URL directe) et `DATABASE_URL_POOLED` (hôte en `-pooler`), dans **`.env`**. **Affichez d'abord le mot de passe** (icône en forme d'œil) ou utilisez le bouton de copie : copié tel qu'affiché, il vaut `********` et `migrate dev` échoue avec `P1000: Authentication failed`. Le vrai mot de passe commence en général par `npg_`.
 4. À « Next, set up Claude Code to work with Neon », choisissez **2. Skip for now**.
 
 Puis, dans le projet :
