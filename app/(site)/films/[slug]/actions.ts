@@ -68,3 +68,13 @@ export async function likeFilm(slug: string): Promise<{ ok: boolean }> {
   revalidatePath(`/films/${slug}`);
   return { ok: true };
 }
+
+// S5 (notion 2.3) : suppression d'un avis.
+// ATTENTION : cette action N'EST PAS SÛRE. Une Server Action est une URL
+// publique : n'importe qui peut l'appeler avec n'importe quel identifiant,
+// même sans passer par un bouton. Il n'y a pas encore de comptes : c'est
+// l'objet de l'exo 2 de S6 (seul l'auteur pourra supprimer son avis).
+export async function deleteReview(reviewId: number): Promise<void> {
+  await db.review.delete({ where: { id: reviewId } }); // erreur si l'id n'existe pas
+  revalidatePath("/films/[slug]", "page");
+}
