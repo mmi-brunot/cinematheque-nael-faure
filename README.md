@@ -5,146 +5,111 @@ Mini-application de catalogue de films, enrichie à chaque séance. Chaque séan
 - Next.js 16.4 (App Router), React 19, TypeScript, Tailwind CSS 4
 - Node.js 20.19 ou plus récent (minimum de Prisma 7 ; Node 22 recommandé)
 
-**Vous êtes sur la branche `s05`** : elle contient la correction de la séance 4 (Server Actions, Zod, `useActionState`, avis en mémoire). Les consignes détaillées de chaque séance sont sur le site du cours.
+**Vous êtes sur la branche `s06`** : elle contient la correction de la séance 5 (Prisma 7, seed, lecture et écriture en base, back-office, piège N+1). Les consignes détaillées de chaque séance sont sur le site du cours.
 
 ## Récupérer la branche de la séance
 
 ```bash
 git status                 # doit être propre : committez avant de changer de branche
 git fetch upstream
-git switch s05             # crée la branche s05 à partir de upstream/s05
-npm install                # installe Zod, ajouté en S4
-node -v                    # 20.19 ou plus récent, exigé par Prisma 7
+git switch s06             # crée la branche s06 à partir de upstream/s06
+npm install
 ```
 
-Puis, dans deux terminaux : `npm run api` et `npm run dev`, comme en S3 et S4. L'API sert encore les films jusqu'à l'exo 2, où la base prend le relais.
+Si `git switch s06` répond que la branche est ambiguë, utilisez `git switch -c s06 --track upstream/s06`. Votre travail de la séance 5 reste sur votre branche `s05`.
 
-Si `git switch s05` répond que la branche est ambiguë, utilisez `git switch -c s05 --track upstream/s05`.
+### Réaligner la base de la Cinémathèque (une fois)
 
-Votre travail de la séance 4 reste sur votre branche `s04` : il n'est pas fusionné dans `s05`.
-
-### La base de données (exo 1)
-
-Créez votre base **avant la séance** sur [Neon](https://console.neon.tech) (offre gratuite) :
-
-1. Créez un projet : une base vide `neondb` est créée avec lui.
-2. À « Your connection strings are ready », choisissez **2. Just give me the connection strings**.
-3. Copiez **les deux variables**, `DATABASE_URL` (URL directe) et `DATABASE_URL_POOLED` (hôte en `-pooler`), dans **`.env`**. **Affichez d'abord le mot de passe** (icône en forme d'œil) ou utilisez le bouton de copie : copié tel qu'affiché, il vaut `********` et `migrate dev` échoue avec `P1000: Authentication failed`. Le vrai mot de passe commence en général par `npg_`.
-4. À « Next, set up Claude Code to work with Neon », choisissez **2. Skip for now**.
-
-Puis, dans le projet :
+Votre `.env` (non suivi par Git) reste en place. Mais votre base Neon contient **votre** migration `init` de S5, alors que `s06` apporte celle du corrigé, sous un autre nom : Prisma verrait deux historiques différents. Cette base ne contient que des données de test, on repart de zéro :
 
 ```bash
-npm install -D prisma@7 tsx @types/pg
-npm install @prisma/client@7 @prisma/adapter-pg pg dotenv
-npx prisma init --output ../app/generated/prisma --no-skills
+npx prisma migrate reset   # vide la base et rejoue les migrations de la branche
+npx prisma generate
+npx prisma db seed         # les 12 films
+npm run dev
 ```
 
-- **Fixez la version 7** (`prisma@7`, `@prisma/client@7`) : sur npm, le tag `latest` pointe vers une préversion de Prisma 8.
-- **`--no-skills`** évite que `init` crée `.claude/`, `.agents/`, `.windsurf/` et `skills-lock.json` (des fiches pour assistants IA). Si c'est déjà fait : `Remove-Item -Recurse -Force .claude, .agents, .windsurf, skills-lock.json` (PowerShell).
-- Le fichier de configuration créé s'appelle **`prisma7.config.ts`** (le cours écrit `prisma.config.ts`) : les deux noms fonctionnent, gardez celui qui a été créé.
-- `init` écrit dans `.env` une `DATABASE_URL` d'exemple en `prisma+postgres://localhost…` : **remplacez-la** par vos deux lignes Neon.
-- Ignorez le message « Run prisma db pull » : la base est vide, c'est `npx prisma migrate dev` qui crée les tables. Lancez toujours le CLI avec **`npx`**.
-- Vérifiez avec `git status` que `.env` n'apparaît pas avant votre premier commit. `.env.example` liste les variables attendues, sans leurs valeurs.
+**Uniquement sur la base de la Cinémathèque**, jamais sur celle de votre projet. Plus besoin de `npm run api` : tout vient de la base.
 
 ## Structure
 
 ```
 app/
-  layout.tsx              <html>, <body>, police Inter, metadata, contextes
-  not-found.tsx           404 globale
-  (site)/                 pages publiques, avec le header
-    films/page.tsx        /films : liste chargée sur le serveur, filtre par genre et recherche (?genre=, ?q=)
-    films/[slug]/         fiche film : page, Reviews, Similar, loading, error, not-found
-      actions.ts          Server Actions : addReview (Zod), likeFilm (S4)
-      ReviewForm.tsx      formulaire d'avis (useActionState), SubmitButton.tsx (useFormStatus)
-      Likes.tsx, LikeButton.tsx   « J'aime » optimiste (useOptimistic)
-    a-propos/  mes-seances/  perf/  film-du-jour/  recherche/  realisateurs/[nom]/
-  (admin)/                administration, sans le header public
+  (site)/
+    films/page.tsx            /films : liste lue en base, filtre ?genre= et ?q=
+    films/[slug]/             fiche : page (film + avis en une requête), Reviews, Similar,
+                              ReviewForm, actions.ts (addReview, likeFilm, deleteReview)
+    stats/page.tsx            /stats : nombre d'avis par film, en une requête (_count)
+    mes-seances/  recherche/  realisateurs/[nom]/  film-du-jour/  a-propos/  perf/
+  (admin)/
+    admin/page.tsx            tableau de bord
+    admin/films/              back-office : liste, new/, [id]/edit/, actions.ts
 components/
-  FilmList.tsx            liste des films (Server Component async)
-  GenreFilter.tsx         un lien par genre
-  FilmFilterForm.tsx      recherche par titre, formulaire GET
-  FilmCard.tsx, FilmGrid.tsx, NavLink.tsx, SearchForm.tsx, …
+  admin/FilmForm.tsx          formulaire commun création / modification (useActionState)
+  admin/DeleteFilmButton.tsx  suppression avec confirm()
+  SeanceControls.tsx          reçoit les films en props (Client Component)
 lib/
-  api.ts                  appels à l'API des films : getFilms, getFilmsByGenre, getFilm, getSimilar
-  reviews.ts              les avis, dans un tableau en mémoire (S4) : remplacé par la base en S5
-  likes.ts                les « J'aime », en mémoire (S4)
-  schemas.ts              schéma Zod des avis (S4)
-  genres.ts               libellés des genres
-  films.ts                lecture de data/films.json (accueil, admin, recherche, réalisateurs)
-  types.ts                types Film et Review
-api/server.mjs            l'API des films (npm run api)
-data/                     films.json (données du seed en S5), reviews.json
-exercices/exo4-stats.md   la page /stats de l'exo 4 de S5, à copier après l'exo 1
+  db.ts                       le client Prisma unique
+  data.ts                     toutes les lectures de la base
+  schemas.ts                  reviewSchema (S4), FilmSchema (S5)
+prisma/
+  schema.prisma               Film 1—n Review, id entiers (autoincrement)
+  migrations/                 l'historique de la base, commité
+  seed.ts                     les 12 films de data/films.json, sans doublon
+prisma7.config.ts             configuration du CLI Prisma (URL, migrations, seed)
 ```
 
-## Correction de la séance 4 : où regarder
+## Correction de la séance 5 : où regarder
 
 | Exercice | Fichiers |
 | --- | --- |
-| Exo 1 · Ajouter un avis | `app/(site)/films/[slug]/actions.ts` (`addReview`, `revalidatePath`), `ReviewForm.tsx` (`addReview.bind(null, slug)`), `Reviews.tsx` (`connection()`), `lib/reviews.ts` |
-| Exo 2 · Formulaire blindé | `lib/schemas.ts` (Zod 4 : `{ error: … }`, `z.coerce.number()`), `actions.ts` (`safeParse`, `z.flattenError`, valeurs renvoyées), `ReviewForm.tsx` (`useActionState`, `defaultValue`, `aria-describedby`), `SubmitButton.tsx` (`useFormStatus`) |
-| Exo 3 · Attaque et défense | Le schéma, plus la vérification du slug dans l'action (`getFilm`) : le slug passé par `bind` voyage lui aussi par le navigateur. Exemples d'attaques et de lignes qui les bloquent ci-dessous. |
-| Exo 4 · Optimiste (bonus) | `lib/likes.ts`, `likeFilm` dans `actions.ts` (échec renvoyé, pas lancé), `Likes.tsx` (lecture avec `connection()`), `LikeButton.tsx` (`useOptimistic`) |
+| Exo 1 · Schéma et seed | `prisma/schema.prisma` (id entiers), `prisma/migrations/`, `prisma/seed.ts` (`createMany` + `skipDuplicates`, id du JSON écarté), `lib/db.ts` |
+| Exo 2 · Brancher la lecture | `lib/data.ts`, `components/FilmList.tsx`, `app/(site)/films/[slug]/page.tsx` (`include` des avis triés), `Reviews.tsx` (props), `actions.ts` (`db.review.create`), `SeanceControls.tsx` + `mes-seances/page.tsx` ; `lib/films.ts`, `lib/api.ts` et `lib/reviews.ts` sont supprimés |
+| Exo 3 · Mini back-office | `app/(admin)/admin/films/` (liste, `new`, `[id]/edit`, `actions.ts`), `components/admin/`, `FilmSchema` dans `lib/schemas.ts` (genres séparés par des virgules, année ≥ 1888), slug en double : erreur `P2002` attrapée |
+| Exo 4 · Le piège N+1 | `app/(site)/stats/page.tsx` et `getFilmsWithReviewCount()` : 13 requêtes avant, 1 après (`_count`) |
 
-| Attaque tentée | Ligne du schéma qui l'a bloquée |
-| --- | --- |
-| Note de 7 après avoir retiré `max` dans les DevTools | `.max(5, { error: "Note entre 1 et 5." })` |
-| Note « abc » rejouée en cURL | `z.coerce.number({ error: "La note doit être un nombre." })` |
-| Note de 2,5 | `.int({ error: "La note doit être un entier." })` |
-| Pseudo de trois espaces | `.trim()` puis `.min(2, …)` sur `author` |
-| Commentaire de 600 caractères | `.max(500, { error: "500 caractères maximum." })` |
-| Champ `comment` retiré de la requête | `z.string({ error: "Le commentaire est obligatoire." })` (`formData.get` renvoie `null`) |
-| Slug modifié dans le champ caché de l'action | hors schéma : `getFilm(slug)` dans l'action renvoie « Film introuvable. » |
+À savoir : les `id` ne se suivent pas forcément. Un `createMany` avec `skipDuplicates` consomme des numéros même quand il n'insère rien : après deux seeds, le premier film créé au back-office peut recevoir l'`id` 25. C'est normal en PostgreSQL.
 
-Lisez les commentaires dans ces fichiers : ils expliquent les choix, pas seulement le code. En S5, seules les lignes « enregistrer » et « lire » changent : `saveReview(…)` devient `db.review.create(…)`, et `getReviews(slug)` devient une lecture Prisma.
+**Point de départ de S6** : `deleteReview` (dans `app/(site)/films/[slug]/actions.ts`) supprime n'importe quel avis pour n'importe qui. Elle n'est pas sûre, exprès : c'est l'exo 2.
 
 ---
 
-## Séance 5 — Base de données
+## Séance 6 — Authentification, autorisation, déploiement
 
-Exercices du matin, sur cette branche. Les exercices marqués **sans IA** se font avec l'éditeur et la documentation uniquement.
+Exercices à faire sur cette branche. Les exercices marqués **sans IA** se font avec l'éditeur et la documentation uniquement.
 
-### Exo 1 — Schéma et seed
+### Exo 1 — Comptes
 
-1. Installez Prisma 7 et initialisez-le avec `--no-skills` (notion 2.2). Dans `.env`, remplacez la `DATABASE_URL` d'exemple par vos deux lignes Neon, et vérifiez que `.env` est ignoré par Git.
-2. Complétez `schema.prisma` : le modèle `Film` et un modèle `Review` avec auteur, note de 1 à 5, commentaire, date de création et relation vers `Film`.
-3. Lancez la première migration (`--name init`), puis `prisma generate`.
-4. Écrivez `prisma/seed.ts` pour insérer les 12 films de `data/films.json`, et lancez-le deux fois de suite.
-5. Créez `lib/db.ts` avec le client unique.
+1. Installez Better Auth (notion 2.2), générez les tables, migrez. Secret : `npx auth@latest secret` (fonctionne sous Windows).
+2. Créez les pages `/inscription` et `/connexion`, et un bouton de déconnexion.
+3. Affichez « Bonjour nom » ou « Se connecter » dans le header (sous `<Suspense>`).
+4. Le formulaire d'avis n'apparaît qu'aux connectés. L'avis est lié à `userId` ; le champ pseudo disparaît du formulaire et du schéma Zod.
 
-**Réussi si** Prisma Studio affiche exactement 12 films après deux exécutions du seed, et que le dossier `prisma/migrations/` est commité.
+**Réussi si** un avis publié affiche le nom du compte connecté, et que vous savez montrer dans Prisma Studio où est rangé le mot de passe et sous quelle forme.
 
-### Exo 2 — Brancher la lecture (sans IA)
+### Exo 2 — Propriétaire seulement (sans IA)
 
-1. Créez `lib/data.ts` et faites lire la base à la liste `/films`, à la fiche `/films/[slug]` et au filtre par genre (`?genre=…`).
-2. Sur la fiche, affichez les avis avec `include`, triés du plus récent au plus ancien.
-3. Supprimez tout import de `data/films.json` dans `app/` et `components/`.
-4. Branchez l'action `addReview` de S4 sur `db.review.create`.
+1. Un bouton Supprimer sous les avis de l'utilisateur connecté.
+2. Réécrivez `deleteReview` pour qu'elle refuse côté serveur toute suppression d'un avis qui n'appartient pas à l'appelant.
+3. Testez le contournement avec l'identifiant d'un avis d'un autre compte.
 
-**Réussi si** un avis ajouté reste affiché après un arrêt et un redémarrage de `npm run dev`, et qu'un film modifié dans Prisma Studio apparaît modifié sur le site.
+**Réussi si** l'action appelée avec l'identifiant d'un avis étranger est refusée côté serveur, et que l'avis est toujours en base.
 
-### Exo 3 — Mini back-office
+### Exo 3 — Rôle admin
 
-1. `/admin/films` : un tableau (titre, année, réalisateur, nombre d'avis), avec sur chaque ligne un lien Modifier et un bouton Supprimer.
-2. `/admin/films/new` : un formulaire de création ; `/admin/films/[id]/edit` : le même formulaire, prérempli.
-3. Le bouton Supprimer demande une confirmation.
-4. Un seul schéma Zod `FilmSchema` sert à la création et à la modification. Les genres sont saisis séparés par des virgules.
+1. Champ `role` (`USER` par défaut, `input: false`), passez votre compte en `ADMIN` dans Prisma Studio.
+2. `proxy.ts` redirige vers `/connexion` tout visiteur sans session qui demande `/admin`.
+3. Dans **chaque page** de `/admin`, `requireAdminPage()` avant de lire les données. Un layout seul ne protège pas : la page et ses données partent quand même.
+4. Dans chaque action du back-office, `requireAdmin()` en première ligne.
+5. Répondez par écrit : pourquoi le proxy seul ne suffit-il pas ?
 
-**Réussi si** vous créez, modifiez puis supprimez un film sans quitter le navigateur ; une année à 1700 ou un titre vide est refusé avec un message sous le champ ; un slug déjà utilisé produit un message lisible, pas une page d'erreur.
-
-### Exo 4 — Le piège N+1
-
-La page `/stats` est fournie dans [`exercices/exo4-stats.md`](exercices/exo4-stats.md) : copiez-la dans `app/(site)/stats/page.tsx` une fois l'exo 1 terminé. Activez le journal `'query'` dans `lib/db.ts`, comptez les requêtes SQL, expliquez ce nombre en deux phrases, puis réécrivez la page pour n'avoir plus qu'une requête.
-
-**Réussi si** vous avez compté 13 requêtes avant et 1 après, avec le même affichage.
+**Réussi si** un compte USER ne voit pas `/admin`, et qu'en appelant directement l'action de suppression d'un film avec ce compte, le film reste en base.
 
 ### En fin de séance
 
 ```bash
 git status                 # .env ne doit PAS apparaître
 git add .
-git commit -m "S5 : exercices"
-git push -u origin s05
+git commit -m "S6 : exercices"
+git push -u origin s06
 ```
