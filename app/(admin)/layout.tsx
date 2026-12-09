@@ -14,6 +14,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <p className="font-bold">Cinémathèque · admin</p>
         <nav aria-label="Administration" className="flex flex-col gap-2">
           <Link href="/admin">Tableau de bord</Link>
+          <Link href="/admin/films">Films</Link>
           <Link href="/" className="opacity-75">
             ← Voir le site
           </Link>

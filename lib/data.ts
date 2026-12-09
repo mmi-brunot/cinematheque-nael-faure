@@ -66,3 +66,23 @@ export async function getFilmTitles() {
     orderBy: { title: "asc" },
   });
 }
+
+/** Exos 3 et 4 : chaque film avec son nombre d'avis, en UNE requête (_count). */
+export async function getFilmsWithReviewCount() {
+  return db.film.findMany({
+    orderBy: { title: "asc" },
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      year: true,
+      director: true,
+      _count: { select: { reviews: true } }, // => film._count.reviews
+    },
+  });
+}
+
+/** Exo 3 : un film par son id (page d'édition du back-office). */
+export async function getFilmById(id: number) {
+  return db.film.findUnique({ where: { id } });
+}
