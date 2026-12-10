@@ -5,13 +5,15 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { addLike } from "@/lib/likes";
 import { reviewSchema } from "@/lib/schemas";
+import { getSession } from "@/lib/session";
 
 // Une Server Action est une porte publique : n'importe qui peut envoyer une
 // requête POST avec n'importe quelles valeurs (exo 3). Tout est vérifié ici.
 
+// S6 : plus de champ author, l'auteur vient de la session
 export type ReviewState = {
-  errors?: Partial<Record<"author" | "rating" | "comment", string[]>>;
-  values?: { author: string; rating: string; comment: string };
+  errors?: Partial<Record<"rating" | "comment", string[]>>;
+  values?: { rating: string; comment: string };
   message?: string; // erreur qui ne concerne aucun champ
   ok?: boolean;
 };
@@ -23,14 +25,16 @@ export async function addReview(
   prevState: ReviewState,
   formData: FormData,
 ): Promise<ReviewState> {
+  // S6, niveau 3 : la session est vérifiée en premier
+  const session = await getSession();
+  if (!session) return { message: "Connectez-vous pour publier un avis." };
+
   const raw = {
-    author: formData.get("author"),
     rating: formData.get("rating"),
     comment: formData.get("comment"),
   };
   // Valeurs renvoyées telles quelles pour réafficher le formulaire (exo 2)
   const values = {
-    author: String(raw.author ?? ""),
     rating: String(raw.rating ?? ""),
     comment: String(raw.comment ?? ""),
   };
@@ -48,8 +52,10 @@ export async function addReview(
       : null;
   if (!film) return { message: "Film introuvable.", values };
 
-  // S5, exo 2 : la seule ligne qui change depuis S4. L'avis est en base.
-  await db.review.create({ data: { ...result.data, filmId: film.id } });
+  // S6 : l'auteur vient de la session, jamais du formulaire
+  await db.review.create({
+    data: { ...result.data, filmId: film.id, userId: session.user.id },
+  });
   revalidatePath(`/films/${slug}`); // la fiche à jour revient avec la réponse
   return { ok: true };
 }

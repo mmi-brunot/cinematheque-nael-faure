@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FilmForm } from "@/components/admin/FilmForm";
 import { getFilmById } from "@/lib/data";
+import { requireAdminPage } from "@/lib/session";
 import { updateFilm } from "../../actions";
 
 export const metadata: Metadata = { title: "Modifier un film" };
@@ -23,6 +24,9 @@ export default function EditFilmPage({ params }: Props) {
 }
 
 async function EditForm({ params }: Props) {
+  // S6, niveau 2 : vérifier le rôle AVANT de lire les données
+  await requireAdminPage();
+
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
   const film = await getFilmById(id);

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getFilms } from "@/lib/data";
+import { requireAdminPage } from "@/lib/session";
 
 // S5 : le tableau lit la base. Une lecture non mise en cache doit être sous
 // <Suspense> avec Cache Components, sinon le build échoue.
@@ -16,6 +17,8 @@ export default function AdminPage() {
 }
 
 async function FilmsTable() {
+  // S6, niveau 2 : vérifier le rôle AVANT de lire les données
+  await requireAdminPage();
   const films = await getFilms();
 
   return (

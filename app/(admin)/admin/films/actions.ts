@@ -6,10 +6,11 @@ import { z } from "zod";
 import { Prisma } from "@/app/generated/prisma/client";
 import { db } from "@/lib/db";
 import { FilmSchema, type FilmField } from "@/lib/schemas";
+import { requireAdmin } from "@/lib/session";
 
 // S5, exo 3 : les écritures du back-office. Chaque action valide avec Zod
-// AVANT d'appeler Prisma. (Personne n'est encore authentifié : en S6, chaque
-// action vérifiera d'abord que l'appelant est administrateur.)
+// AVANT d'appeler Prisma.
+// S6, niveau 3 : chaque action vérifie d'abord que l'appelant est ADMIN.
 
 export type FilmState = {
   errors?: Partial<Record<FilmField, string[]>>;
@@ -45,6 +46,8 @@ export async function createFilm(
   prevState: FilmState,
   formData: FormData,
 ): Promise<FilmState> {
+  await requireAdmin(); // S6, niveau 3 : toujours en premier
+
   const values = readValues(formData);
   const parsed = FilmSchema.safeParse(values);
   if (!parsed.success) {
@@ -69,6 +72,8 @@ export async function updateFilm(
   prevState: FilmState,
   formData: FormData,
 ): Promise<FilmState> {
+  await requireAdmin(); // S6, niveau 3 : toujours en premier
+
   const values = readValues(formData);
   const filmId = z.number().int().positive().safeParse(id);
   if (!filmId.success) return { message: "Film introuvable.", values };
@@ -98,6 +103,8 @@ export async function updateFilm(
 // si l'id n'existe pas (0 ligne supprimée). Les avis partent avec le film
 // grâce à onDelete: Cascade.
 export async function deleteFilm(formData: FormData): Promise<void> {
+  await requireAdmin(); // S6, niveau 3 : toujours en premier
+
   const id = z.coerce.number().int().positive().safeParse(formData.get("id"));
   if (!id.success) return;
 

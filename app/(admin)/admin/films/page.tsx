@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { DeleteFilmButton } from "@/components/admin/DeleteFilmButton";
 import { getFilmsWithReviewCount } from "@/lib/data";
+import { requireAdminPage } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Films" };
 
@@ -25,6 +26,8 @@ export default function AdminFilmsPage() {
 }
 
 async function FilmsTable() {
+  // S6, niveau 2 : vérifier le rôle AVANT de lire les données
+  await requireAdminPage();
   const films = await getFilmsWithReviewCount();
 
   return (

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { NavLink } from "@/components/NavLink";
 import { SeanceCount } from "@/components/SeanceCount";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { UserMenu } from "@/components/UserMenu";
 
 // Notion 2.3 / exo 1 : habillage du site public (header + <main>).
 // Le dossier (site) n'apparaît pas dans l'URL.
@@ -43,6 +44,12 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           </Suspense>
           <SeanceCount />
           <ThemeToggle />
+          {/* S6 : UserMenu lit la session (headers) → sous <Suspense> */}
+          <div className="ml-auto">
+            <Suspense fallback={null}>
+              <UserMenu />
+            </Suspense>
+          </div>
         </nav>
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">

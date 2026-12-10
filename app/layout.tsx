@@ -6,6 +6,8 @@ import { FavoritesDocumentTitle } from "@/components/FavoritesDocumentTitle";
 import { SeanceProvider } from "@/components/SeanceProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
+import { UserMenu } from '@/components/UserMenu';
+// …
 
 // Notion 2.5 : police téléchargée au build et servie par le site
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
